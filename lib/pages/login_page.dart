@@ -1,0 +1,498 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../data/app_state.dart';
+import '../widgets/liquid_glass.dart';
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key, required this.state});
+
+  final MaxRepState state;
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _passwordVisible = false;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitLogin({String? email, String? password}) async {
+    if (_isLoading) return;
+    if (email == null && !(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() => _isLoading = true);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
+
+    final success = widget.state.login(
+      email: email ?? _emailController.text,
+      password: password ?? _passwordController.text,
+    );
+    if (!success && mounted) {
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Email atau password tidak valid. Coba akun demo.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _openRegistration() async {
+    final registration = await showModalBottomSheet<_Registration>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _RegistrationForm(),
+    );
+    if (registration == null || !mounted) return;
+
+    final success = widget.state.registerDummyUser(
+      name: registration.name,
+      email: registration.email,
+      password: registration.password,
+      heightCm: registration.heightCm,
+      weightKg: registration.weightKg,
+      goal: registration.goal,
+    );
+    if (!success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Email sudah terdaftar atau data yang dimasukkan tidak valid.',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    body: LiquidScaffold(
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(22, 32, 22, 28),
+              children: [
+                const SizedBox(height: 8),
+                Text(
+                  'MaxRep',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: maxRepRed,
+                    fontSize: 45,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1.6,
+                    height: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Catat Beban, Atur Diet & Bulking,\nCapai Performa Terbaikmu.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: maxRepMuted,
+                    fontSize: 13,
+                    height: 1.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 25),
+                const FeatureInfoBanner(
+                  title: 'Demo Mode · Data Dummy',
+                  description:
+                      'Login dan pendaftaran berjalan lokal tanpa server. Data latihan, profil, dan target nutrisi tersimpan di memori selama aplikasi berjalan.',
+                  icon: Icons.shield_outlined,
+                ),
+                const SizedBox(height: 18),
+                GlassCard(
+                  active: true,
+                  padding: const EdgeInsets.all(19),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Masuk ke akunmu',
+                          style: TextStyle(
+                            color: maxRepText,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        const Text(
+                          'Gunakan akun demo atau email milikmu.',
+                          style: TextStyle(color: maxRepMuted, fontSize: 11),
+                        ),
+                        const SizedBox(height: 17),
+                        TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          style: const TextStyle(color: maxRepText),
+                          decoration: const InputDecoration(
+                            labelText: 'Email',
+                            prefixIcon: Icon(Icons.email_outlined),
+                          ),
+                          validator: _validateEmail,
+                        ),
+                        const SizedBox(height: 11),
+                        TextFormField(
+                          controller: _passwordController,
+                          obscureText: !_passwordVisible,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          style: const TextStyle(color: maxRepText),
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: _passwordVisible
+                                  ? 'Sembunyikan password'
+                                  : 'Tampilkan password',
+                              onPressed: () => setState(
+                                () => _passwordVisible = !_passwordVisible,
+                              ),
+                              icon: Icon(
+                                _passwordVisible
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                              ),
+                            ),
+                          ),
+                          validator: (value) => value == null || value.isEmpty
+                              ? 'Password wajib diisi.'
+                              : null,
+                          onFieldSubmitted: (_) => _submitLogin(),
+                        ),
+                        const SizedBox(height: 17),
+                        SizedBox(
+                          height: 48,
+                          child: FilledButton(
+                            onPressed: _isLoading ? null : _submitLogin,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: maxRepRed,
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor: maxRepRed.withValues(
+                                alpha: 0.55,
+                              ),
+                            ),
+                            child: _isLoading
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Masuk ke MaxRep',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                        OutlinedButton.icon(
+                          onPressed: _isLoading
+                              ? null
+                              : () => _submitLogin(
+                                  email: MaxRepState.demoEmail,
+                                  password: MaxRepState.demoPassword,
+                                ),
+                          icon: const Icon(Icons.flash_on_rounded, size: 18),
+                          label: const Text('Masuk sebagai Tamu (1-Klik)'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: maxRepRose,
+                            side: BorderSide(
+                              color: maxRepRose.withValues(alpha: 0.45),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            _emailController.text = MaxRepState.demoEmail;
+                            _passwordController.text = MaxRepState.demoPassword;
+                            setState(() {});
+                          },
+                          child: const Text(
+                            'Isi Akun Demo',
+                            style: TextStyle(color: maxRepMuted, fontSize: 11),
+                          ),
+                        ),
+                        const Divider(color: Color(0x33FFFFFF), height: 20),
+                        TextButton(
+                          onPressed: _isLoading ? null : _openRegistration,
+                          child: const Text(
+                            'Daftar Akun Baru',
+                            style: TextStyle(
+                              color: maxRepRose,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Akun demo: ${MaxRepState.demoEmail}  ·  Password: ${MaxRepState.demoPassword}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: maxRepMuted, fontSize: 9),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+String? _validateEmail(String? value) {
+  final email = value?.trim() ?? '';
+  if (email.isEmpty) return 'Email wajib diisi.';
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+    return 'Masukkan alamat email yang valid.';
+  }
+  return null;
+}
+
+class _Registration {
+  const _Registration({
+    required this.name,
+    required this.email,
+    required this.password,
+    required this.heightCm,
+    required this.weightKg,
+    required this.goal,
+  });
+
+  final String name;
+  final String email;
+  final String password;
+  final double heightCm;
+  final double weightKg;
+  final String goal;
+}
+
+class _RegistrationForm extends StatefulWidget {
+  const _RegistrationForm();
+
+  @override
+  State<_RegistrationForm> createState() => _RegistrationFormState();
+}
+
+class _RegistrationFormState extends State<_RegistrationForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _heightController = TextEditingController();
+  final _weightController = TextEditingController();
+  String _goal = 'Bulking';
+  bool _passwordVisible = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _heightController.dispose();
+    _weightController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    Navigator.of(context).pop(
+      _Registration(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        heightCm: double.parse(_heightController.text),
+        weightKg: double.parse(_weightController.text),
+        goal: _goal,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: GlassCard(
+        active: true,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 15),
+                const Text(
+                  'Daftar Akun Baru',
+                  style: TextStyle(
+                    color: maxRepText,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'Buat profil demo untuk memulai MaxRep.',
+                  style: TextStyle(color: maxRepMuted, fontSize: 11),
+                ),
+                const SizedBox(height: 14),
+                _registrationField(
+                  _nameController,
+                  'Nama lengkap',
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Nama wajib diisi.'
+                      : null,
+                ),
+                const SizedBox(height: 9),
+                _registrationField(
+                  _emailController,
+                  'Email',
+                  keyboardType: TextInputType.emailAddress,
+                  validator: _validateEmail,
+                ),
+                const SizedBox(height: 9),
+                _registrationField(
+                  _passwordController,
+                  'Password',
+                  obscureText: !_passwordVisible,
+                  validator: (value) => value == null || value.isEmpty
+                      ? 'Password wajib diisi.'
+                      : null,
+                  suffixIcon: IconButton(
+                    onPressed: () =>
+                        setState(() => _passwordVisible = !_passwordVisible),
+                    icon: Icon(
+                      _passwordVisible
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _registrationField(
+                        _heightController,
+                        'Tinggi (cm)',
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        validator: _validatePositiveNumber,
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: _registrationField(
+                        _weightController,
+                        'Berat (kg)',
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        validator: _validatePositiveNumber,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 9),
+                DropdownButtonFormField<String>(
+                  initialValue: _goal,
+                  decoration: const InputDecoration(labelText: 'Tujuan awal'),
+                  items: const [
+                    DropdownMenuItem(value: 'Bulking', child: Text('Bulking')),
+                    DropdownMenuItem(value: 'Diet', child: Text('Diet')),
+                  ],
+                  onChanged: (value) => setState(() => _goal = value ?? _goal),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: _submit,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: maxRepRed,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                  ),
+                  child: const Text(
+                    'Daftar & Mulai',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _registrationField(
+  TextEditingController controller,
+  String label, {
+  TextInputType keyboardType = TextInputType.text,
+  bool obscureText = false,
+  Widget? suffixIcon,
+  String? Function(String?)? validator,
+}) => TextFormField(
+  controller: controller,
+  keyboardType: keyboardType,
+  obscureText: obscureText,
+  validator: validator,
+  style: const TextStyle(color: maxRepText, fontSize: 12),
+  decoration: InputDecoration(
+    labelText: label,
+    suffixIcon: suffixIcon,
+    isDense: true,
+  ),
+);
+
+String? _validatePositiveNumber(String? value) {
+  final number = double.tryParse(value?.trim() ?? '');
+  if (number == null || number <= 0) return 'Masukkan angka valid.';
+  return null;
+}
