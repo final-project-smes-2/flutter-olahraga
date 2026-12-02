@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_state.dart';
 import '../models/workout_model.dart';
@@ -28,7 +27,7 @@ class HomePage extends StatelessWidget {
               Expanded(
                 child: Text(
                   'MaxRep',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: const TextStyle(
                     color: maxRepText,
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
@@ -97,6 +96,17 @@ class HomePage extends StatelessWidget {
                 style: const TextStyle(color: maxRepMuted, fontSize: 10),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => _addCustomRoutine(context, state),
+            icon: const Icon(Icons.playlist_add_rounded),
+            label: const Text('Buat Program Custom'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: maxRepRose,
+              side: BorderSide(color: maxRepRose.withValues(alpha: 0.55)),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
           ),
           const SizedBox(height: 11),
           ...state.routines.map(
@@ -251,18 +261,20 @@ class _RoutineCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 13),
-        Row(
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             _RoutineInfo(
               icon: Icons.grid_view_rounded,
               label: '${routine.exercises.length} gerakan',
             ),
-            const SizedBox(width: 13),
             _RoutineInfo(
               icon: Icons.schedule_rounded,
               label: '${routine.estimatedMinutes} menit',
             ),
-            const Spacer(),
             FilledButton(
               onPressed: onStart,
               style: FilledButton.styleFrom(
@@ -308,3 +320,120 @@ IconData _iconFor(String category) => switch (category) {
 String _formatVolume(double value) => value >= 1000
     ? '${(value / 1000).toStringAsFixed(1)}k'
     : value.toStringAsFixed(0);
+
+Future<void> _addCustomRoutine(
+  BuildContext context,
+  MaxRepState state,
+) async {
+  final routine = await showDialog<WorkoutRoutine>(
+    context: context,
+    builder: (_) => const _CustomRoutineDialog(),
+  );
+  if (routine != null && context.mounted) state.addRoutine(routine);
+}
+
+class _CustomRoutineDialog extends StatefulWidget {
+  const _CustomRoutineDialog();
+
+  @override
+  State<_CustomRoutineDialog> createState() => _CustomRoutineDialogState();
+}
+
+class _CustomRoutineDialogState extends State<_CustomRoutineDialog> {
+  late final TextEditingController _name;
+  late final TextEditingController _category;
+  late final TextEditingController _targetMuscles;
+  late final TextEditingController _estimatedMinutes;
+
+  @override
+  void initState() {
+    super.initState();
+    _name = TextEditingController();
+    _category = TextEditingController(text: 'Custom');
+    _targetMuscles = TextEditingController();
+    _estimatedMinutes = TextEditingController(text: '45');
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _category.dispose();
+    _targetMuscles.dispose();
+    _estimatedMinutes.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+      backgroundColor: const Color(0xFF211318),
+      title: const Text('Buat program latihan'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'Nama program'),
+            ),
+            const SizedBox(height: 9),
+            TextField(
+              controller: _category,
+              decoration: const InputDecoration(labelText: 'Kategori'),
+            ),
+            const SizedBox(height: 9),
+            TextField(
+              controller: _targetMuscles,
+              decoration: const InputDecoration(
+                labelText: 'Target otot',
+                hintText: 'Contoh: dada, bahu, trisep',
+              ),
+            ),
+            const SizedBox(height: 9),
+            TextField(
+              controller: _estimatedMinutes,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Estimasi durasi (menit)',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final minutes = int.tryParse(_estimatedMinutes.text);
+            if (_name.text.trim().isEmpty ||
+                _category.text.trim().isEmpty ||
+                _targetMuscles.text.trim().isEmpty ||
+                minutes == null ||
+                minutes < 0) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Lengkapi nama, target, kategori, dan durasi.'),
+                ),
+              );
+              return;
+            }
+            Navigator.pop(
+              context,
+              WorkoutRoutine(
+                id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
+                name: _name.text.trim(),
+                category: _category.text.trim(),
+                targetMuscles: _targetMuscles.text.trim(),
+                estimatedMinutes: minutes,
+                exercises: [],
+              ),
+            );
+          },
+          style: FilledButton.styleFrom(backgroundColor: maxRepRed),
+          child: const Text('Simpan Program'),
+        ),
+      ],
+    );
+}

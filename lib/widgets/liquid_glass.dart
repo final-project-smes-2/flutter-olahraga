@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 const Color maxRepRed = Color(0xFFFF2A4B);
@@ -48,12 +46,14 @@ class _GlowOrb extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => ImageFiltered(
-    imageFilter: ImageFilter.blur(sigmaX: 44, sigmaY: 44),
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      gradient: RadialGradient(
+        colors: [color, color.withValues(alpha: 0)],
+      ),
+      shape: BoxShape.circle,
     ),
   );
 }
@@ -76,22 +76,19 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = ClipRRect(
       borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: active
-                ? const Color(0x28FF2A4B)
-                : Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
-            boxShadow: active
-                ? const [BoxShadow(color: Color(0x25FF2A4B), blurRadius: 28)]
-                : null,
-          ),
-          child: child,
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: active
+              ? const Color(0x28FF2A4B)
+              : Colors.white.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+          boxShadow: active
+              ? const [BoxShadow(color: Color(0x25FF2A4B), blurRadius: 28)]
+              : null,
         ),
+        child: child,
       ),
     );
     if (onTap == null) return card;

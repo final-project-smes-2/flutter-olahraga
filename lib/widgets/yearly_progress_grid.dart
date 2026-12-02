@@ -164,7 +164,7 @@ class _YearlyProgressGridState extends State<YearlyProgressGrid> {
                               height: _cellPitch,
                               child: Tooltip(
                                 message:
-                                    '${DateFormat('d MMM yyyy').format(date)} · ${entry == null || entry.intensityLevel == 0 ? 'Belum ada log' : _levelLabel(entry.intensityLevel)}',
+                                    '${DateFormat('d MMM yyyy').format(date)} · ${entry == null ? 'Belum ada log' : _levelLabel(entry.intensityLevel)}',
                                 child: InkWell(
                                   onTap: () =>
                                       setState(() => _selectedDate = date),
@@ -206,10 +206,15 @@ class _YearlyProgressGridState extends State<YearlyProgressGrid> {
                   'More',
                   style: TextStyle(color: maxRepMuted, fontSize: 9),
                 ),
-                const Spacer(),
-                Text(
-                  '${DateFormat('MMM yyyy').format(startDate)} – ${DateFormat('MMM yyyy').format(today)}',
-                  style: const TextStyle(color: maxRepMuted, fontSize: 9),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${DateFormat('MMM yyyy').format(startDate)} – ${DateFormat('MMM yyyy').format(today)}',
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: maxRepMuted, fontSize: 9),
+                  ),
                 ),
               ],
             ),
@@ -318,7 +323,7 @@ class _DailyProgressDetail extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        if (entry == null || entry!.intensityLevel == 0)
+        if (entry == null)
           const Text(
             'Belum ada progres tersimpan untuk tanggal ini.',
             style: TextStyle(color: maxRepMuted, fontSize: 10),
@@ -455,9 +460,7 @@ class _SubmitDailyProgressSheetState extends State<SubmitDailyProgressSheet> {
     super.initState();
     _date = _dateOnly(widget.initialDate);
     final existing = widget.state.getProgressForDate(_date);
-    _intensity = existing == null || existing.intensityLevel == 0
-        ? 2
-        : existing.intensityLevel;
+    _intensity = existing?.intensityLevel ?? 2;
     _focus =
         existing?.focusLabel ??
         (widget.state.mode == NutritionMode.bulking
@@ -502,9 +505,7 @@ class _SubmitDailyProgressSheetState extends State<SubmitDailyProgressSheet> {
     final existing = widget.state.getProgressForDate(normalizedDate);
     setState(() {
       _date = normalizedDate;
-      _intensity = existing == null || existing.intensityLevel == 0
-          ? 2
-          : existing.intensityLevel;
+      _intensity = existing?.intensityLevel ?? 2;
       _focus =
           existing?.focusLabel ??
           (widget.state.mode == NutritionMode.bulking
@@ -639,8 +640,7 @@ class _SubmitDailyProgressSheetState extends State<SubmitDailyProgressSheet> {
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
-                  children: List.generate(4, (index) {
-                    final level = index + 1;
+                  children: List.generate(5, (level) {
                     return ChoiceChip(
                       label: Text('$level · ${_levelShortLabel(level)}'),
                       selected: _intensity == level,
@@ -850,6 +850,7 @@ Color _levelColor(int level) => switch (level) {
 };
 
 String _levelLabel(int level) => switch (level) {
+  0 => 'Istirahat / recovery',
   1 => 'Ringan / pemulihan',
   2 => 'Cukup baik',
   3 => 'Target tercapai',
@@ -858,6 +859,7 @@ String _levelLabel(int level) => switch (level) {
 };
 
 String _levelShortLabel(int level) => switch (level) {
+  0 => 'Istirahat',
   1 => 'Ringan',
   2 => 'Cukup',
   3 => 'Target',

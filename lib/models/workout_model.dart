@@ -138,13 +138,15 @@ class UserProfile {
     double? heightCm,
     double? weightKg,
     String? goal,
+    int? age,
+    double? activityFactor,
   }) => UserProfile(
     name: name ?? this.name,
     heightCm: heightCm ?? this.heightCm,
     weightKg: weightKg ?? this.weightKg,
     goal: goal ?? this.goal,
-    age: age,
-    activityFactor: activityFactor,
+    age: age ?? this.age,
+    activityFactor: activityFactor ?? this.activityFactor,
   );
 }
 

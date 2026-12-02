@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -74,99 +73,94 @@ class _RestTimerBannerState extends State<RestTimerBanner> {
         '${(_remaining ~/ 60).toString().padLeft(2, '0')}:${(_remaining % 60).toString().padLeft(2, '0')}';
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0x35FF2A4B),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.hourglass_bottom_rounded,
-                    color: maxRepRose,
-                    size: 19,
-                  ),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Rest timer',
-                      style: TextStyle(
-                        color: maxRepText,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    time,
-                    style: const TextStyle(
-                      color: maxRepText,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 21,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: LinearProgressIndicator(
-                  value: _duration == 0 ? 0 : _remaining / _duration,
-                  minHeight: 5,
-                  backgroundColor: Colors.white.withValues(alpha: 0.12),
-                  valueColor: const AlwaysStoppedAnimation(maxRepRed),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0x35FF2A4B),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.hourglass_bottom_rounded,
+                  color: maxRepRose,
+                  size: 19,
                 ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Jeda membantu pemulihan otot sebelum set berikutnya.',
-                style: TextStyle(color: maxRepMuted, fontSize: 10),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  for (final seconds in [60, 90, 120])
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: _TimerButton(
-                        label: '${seconds}s',
-                        selected: _duration == seconds,
-                        onTap: () => _select(seconds),
-                      ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Rest timer',
+                    style: TextStyle(
+                      color: maxRepText,
+                      fontWeight: FontWeight.w700,
                     ),
-                  const Spacer(),
-                  _TimerButton(label: '+15s', onTap: _addTime),
-                  const SizedBox(width: 6),
-                  _TimerButton(
-                    label: _running ? 'Pause' : 'Resume',
-                    onTap: () {
-                      if (_running) {
-                        _timer?.cancel();
-                        setState(() => _running = false);
-                      } else {
-                        _start();
-                      }
-                    },
                   ),
-                  const SizedBox(width: 6),
-                  _TimerButton(
-                    label: 'Skip',
-                    onTap: () {
-                      _timer?.cancel();
-                      widget.onSkip?.call();
-                    },
+                ),
+                Text(
+                  time,
+                  style: const TextStyle(
+                    color: maxRepText,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 21,
+                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: LinearProgressIndicator(
+                value: _duration == 0 ? 0 : _remaining / _duration,
+                minHeight: 5,
+                backgroundColor: Colors.white.withValues(alpha: 0.12),
+                valueColor: const AlwaysStoppedAnimation(maxRepRed),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Jeda membantu pemulihan otot sebelum set berikutnya.',
+              style: TextStyle(color: maxRepMuted, fontSize: 10),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final seconds in [60, 90, 120])
+                  _TimerButton(
+                    label: '${seconds}s',
+                    selected: _duration == seconds,
+                    onTap: () => _select(seconds),
+                  ),
+                _TimerButton(label: '+15s', onTap: _addTime),
+                _TimerButton(
+                  label: _running ? 'Pause' : 'Resume',
+                  onTap: () {
+                    if (_running) {
+                      _timer?.cancel();
+                      setState(() => _running = false);
+                    } else {
+                      _start();
+                    }
+                  },
+                ),
+                _TimerButton(
+                  label: 'Skip',
+                  onTap: () {
+                    _timer?.cancel();
+                    widget.onSkip?.call();
+                  },
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

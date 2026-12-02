@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_state.dart';
 import '../widgets/liquid_glass.dart';
@@ -65,6 +64,8 @@ class _LoginPageState extends State<LoginPage> {
       heightCm: registration.heightCm,
       weightKg: registration.weightKg,
       goal: registration.goal,
+      age: registration.age,
+      activityFactor: registration.activityFactor,
     );
     if (!success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -92,7 +93,7 @@ class _LoginPageState extends State<LoginPage> {
                 Text(
                   'MaxRep',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: const TextStyle(
                     color: maxRepRed,
                     fontSize: 45,
                     fontWeight: FontWeight.w800,
@@ -287,6 +288,8 @@ class _Registration {
     required this.heightCm,
     required this.weightKg,
     required this.goal,
+    required this.age,
+    required this.activityFactor,
   });
 
   final String name;
@@ -295,6 +298,8 @@ class _Registration {
   final double heightCm;
   final double weightKg;
   final String goal;
+  final int age;
+  final double activityFactor;
 }
 
 class _RegistrationForm extends StatefulWidget {
@@ -311,6 +316,8 @@ class _RegistrationFormState extends State<_RegistrationForm> {
   final _passwordController = TextEditingController();
   final _heightController = TextEditingController();
   final _weightController = TextEditingController();
+  final _ageController = TextEditingController(text: '28');
+  final _activityController = TextEditingController(text: '1.5');
   String _goal = 'Bulking';
   bool _passwordVisible = false;
 
@@ -321,6 +328,8 @@ class _RegistrationFormState extends State<_RegistrationForm> {
     _passwordController.dispose();
     _heightController.dispose();
     _weightController.dispose();
+    _ageController.dispose();
+    _activityController.dispose();
     super.dispose();
   }
 
@@ -334,6 +343,8 @@ class _RegistrationFormState extends State<_RegistrationForm> {
         heightCm: double.parse(_heightController.text),
         weightKg: double.parse(_weightController.text),
         goal: _goal,
+        age: int.parse(_ageController.text),
+        activityFactor: double.parse(_activityController.text),
       ),
     );
   }
@@ -441,6 +452,30 @@ class _RegistrationFormState extends State<_RegistrationForm> {
                   ],
                 ),
                 const SizedBox(height: 9),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _registrationField(
+                        _ageController,
+                        'Usia (tahun)',
+                        keyboardType: TextInputType.number,
+                        validator: _validateAge,
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: _registrationField(
+                        _activityController,
+                        'Aktivitas (1–3)',
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        validator: _validateActivityFactor,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 9),
                 DropdownButtonFormField<String>(
                   initialValue: _goal,
                   decoration: const InputDecoration(labelText: 'Tujuan awal'),
@@ -494,5 +529,21 @@ Widget _registrationField(
 String? _validatePositiveNumber(String? value) {
   final number = double.tryParse(value?.trim() ?? '');
   if (number == null || number <= 0) return 'Masukkan angka valid.';
+  return null;
+}
+
+String? _validateAge(String? value) {
+  final age = int.tryParse(value?.trim() ?? '');
+  if (age == null || age <= 0 || age > 120) {
+    return 'Usia harus 1–120 tahun.';
+  }
+  return null;
+}
+
+String? _validateActivityFactor(String? value) {
+  final factor = double.tryParse(value?.trim() ?? '');
+  if (factor == null || factor < 1 || factor > 3) {
+    return 'Masukkan nilai 1–3.';
+  }
   return null;
 }

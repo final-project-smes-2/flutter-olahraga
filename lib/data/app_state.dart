@@ -293,6 +293,8 @@ class MaxRepState extends ChangeNotifier {
     required double heightCm,
     required double weightKg,
     required String goal,
+    required int age,
+    required double activityFactor,
   }) {
     final normalizedEmail = email.trim().toLowerCase();
     final normalizedName = name.trim();
@@ -301,6 +303,10 @@ class MaxRepState extends ChangeNotifier {
         password.trim().isEmpty ||
         heightCm <= 0 ||
         weightKg <= 0 ||
+        age <= 0 ||
+        age > 120 ||
+        activityFactor < 1 ||
+        activityFactor > 3 ||
         !['Bulking', 'Diet'].contains(goal) ||
         _credentials.containsKey(normalizedEmail)) {
       return false;
@@ -311,6 +317,8 @@ class MaxRepState extends ChangeNotifier {
       heightCm: heightCm,
       weightKg: weightKg,
       goal: goal,
+      age: age,
+      activityFactor: activityFactor,
     );
     _credentials[normalizedEmail] = password;
     _registeredProfiles[normalizedEmail] = profile;
@@ -447,6 +455,11 @@ class MaxRepState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void addRoutine(WorkoutRoutine routine) {
+    routines.insert(0, routine);
+    notifyListeners();
+  }
+
   void removeHistory(WorkoutHistory entry) {
     if (entry.id == null) {
       history.removeWhere((item) => identical(item, entry));
@@ -474,10 +487,14 @@ class MaxRepState extends ChangeNotifier {
   }
 
   void updateRecord(String name, double value) {
-    if (value <= 0) return;
-    final index = records.indexWhere((record) => record.exerciseName == name);
+    final normalizedName = name.trim();
+    if (normalizedName.isEmpty || value <= 0) return;
+    final index = records.indexWhere(
+      (record) =>
+          record.exerciseName.toLowerCase() == normalizedName.toLowerCase(),
+    );
     final updated = PersonalRecord(
-      exerciseName: name,
+      exerciseName: index >= 0 ? records[index].exerciseName : normalizedName,
       weightKg: value,
       achievedAt: DateTime.now(),
     );

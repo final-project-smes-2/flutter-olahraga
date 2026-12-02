@@ -112,22 +112,14 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
       ('Barbell Deadlift', 'Punggung & kaki'),
       ('Plank', 'Core'),
     ];
-    final selected = await showModalBottomSheet<(String, String)>(
+    final selected = await showModalBottomSheet<ExerciseItem>(
       context: context,
       backgroundColor: const Color(0xFF1A0D12),
       isScrollControlled: true,
       builder: (context) => _ExercisePicker(choices: choices),
     );
     if (selected == null || !mounted) return;
-    setState(
-      () => _exercises.add(
-        ExerciseItem(
-          name: selected.$1,
-          muscleGroup: selected.$2,
-          sets: [SetItem(weightKg: 0, reps: 10)],
-        ),
-      ),
-    );
+    setState(() => _exercises.add(selected));
   }
 
   @override
@@ -548,10 +540,15 @@ class _ExercisePicker extends StatefulWidget {
 }
 
 class _ExercisePickerState extends State<_ExercisePicker> {
-  final TextEditingController _custom = TextEditingController();
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _muscleGroup = TextEditingController();
+  final TextEditingController _note = TextEditingController();
+
   @override
   void dispose() {
-    _custom.dispose();
+    _name.dispose();
+    _muscleGroup.dispose();
+    _note.dispose();
     super.dispose();
   }
 
@@ -564,61 +561,105 @@ class _ExercisePickerState extends State<_ExercisePicker> {
         17,
         16 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Tambah gerakan',
-            style: TextStyle(
-              color: maxRepText,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Tambah gerakan',
+              style: TextStyle(
+                color: maxRepText,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          ...widget.choices.map(
-            (choice) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                choice.$1,
-                style: const TextStyle(color: maxRepText, fontSize: 13),
-              ),
-              subtitle: Text(
-                choice.$2,
-                style: const TextStyle(color: maxRepMuted, fontSize: 10),
-              ),
-              trailing: const Icon(
-                Icons.add_circle_outline_rounded,
-                color: maxRepRose,
-              ),
-              onTap: () => Navigator.pop(context, choice),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _custom,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama gerakan custom',
-                    isDense: true,
+            const SizedBox(height: 10),
+            ...widget.choices.map(
+              (choice) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  choice.$1,
+                  style: const TextStyle(color: maxRepText, fontSize: 13),
+                ),
+                subtitle: Text(
+                  choice.$2,
+                  style: const TextStyle(color: maxRepMuted, fontSize: 10),
+                ),
+                trailing: const Icon(
+                  Icons.add_circle_outline_rounded,
+                  color: maxRepRose,
+                ),
+                onTap: () => Navigator.pop(
+                  context,
+                  ExerciseItem(
+                    name: choice.$1,
+                    muscleGroup: choice.$2,
+                    sets: [SetItem(weightKg: 0, reps: 10)],
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              IconButton.filled(
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(
+                labelText: 'Nama gerakan custom',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _muscleGroup,
+              decoration: const InputDecoration(
+                labelText: 'Kelompok otot',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _note,
+              minLines: 1,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Catatan teknik (opsional)',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
                 onPressed: () {
-                  final name = _custom.text.trim();
-                  if (name.isNotEmpty) Navigator.pop(context, (name, 'Custom'));
+                  final name = _name.text.trim();
+                  final muscleGroup = _muscleGroup.text.trim();
+                  if (name.isEmpty || muscleGroup.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Isi nama gerakan dan kelompok otot.'),
+                      ),
+                    );
+                    return;
+                  }
+                  Navigator.pop(
+                    context,
+                    ExerciseItem(
+                      name: name,
+                      muscleGroup: muscleGroup,
+                      note: _note.text.trim().isEmpty
+                          ? 'Jaga tempo dan rentang gerak tetap terkontrol.'
+                          : _note.text.trim(),
+                      sets: [SetItem(weightKg: 0, reps: 10)],
+                    ),
+                  );
                 },
                 icon: const Icon(Icons.add_rounded),
-                style: IconButton.styleFrom(backgroundColor: maxRepRed),
+                label: const Text('Simpan gerakan custom'),
+                style: FilledButton.styleFrom(backgroundColor: maxRepRed),
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     ),
   );

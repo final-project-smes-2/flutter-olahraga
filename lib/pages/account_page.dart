@@ -115,6 +115,23 @@ class AccountPage extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ProfileMetric(
+                        label: 'USIA',
+                        value: '${state.profile.age} tahun',
+                      ),
+                    ),
+                    Expanded(
+                      child: _ProfileMetric(
+                        label: 'AKTIVITAS HARIAN',
+                        value: _format(state.profile.activityFactor),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -139,6 +156,12 @@ class AccountPage extends StatelessWidget {
               Text(
                 '${state.records.length} gerakan',
                 style: const TextStyle(color: maxRepMuted, fontSize: 10),
+              ),
+              IconButton(
+                tooltip: 'Tambah personal record',
+                onPressed: () => _addRecord(context, state),
+                icon: const Icon(Icons.add_circle_outline_rounded),
+                color: maxRepRose,
               ),
             ],
           ),
@@ -293,28 +316,78 @@ Future<void> _confirmLogout(BuildContext context, MaxRepState state) async {
 }
 
 Future<void> _editProfile(BuildContext context, MaxRepState state) async {
-  final name = TextEditingController(text: state.profile.name);
-  final height = TextEditingController(text: _format(state.profile.heightCm));
-  final weight = TextEditingController(text: _format(state.profile.weightKg));
-  var goal = state.profile.goal;
   final result = await showDialog<UserProfile>(
     context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setDialogState) => AlertDialog(
+    builder: (_) => _ProfileEditorDialog(profile: state.profile),
+  );
+  if (result != null && context.mounted) state.updateProfile(result);
+}
+
+class _ProfileEditorDialog extends StatefulWidget {
+  const _ProfileEditorDialog({required this.profile});
+
+  final UserProfile profile;
+
+  @override
+  State<_ProfileEditorDialog> createState() => _ProfileEditorDialogState();
+}
+
+class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
+  late final TextEditingController _name;
+  late final TextEditingController _height;
+  late final TextEditingController _weight;
+  late final TextEditingController _age;
+  late final TextEditingController _activityFactor;
+  late String _goal;
+
+  @override
+  void initState() {
+    super.initState();
+    _name = TextEditingController(text: widget.profile.name);
+    _height = TextEditingController(text: _format(widget.profile.heightCm));
+    _weight = TextEditingController(text: _format(widget.profile.weightKg));
+    _age = TextEditingController(text: '${widget.profile.age}');
+    _activityFactor = TextEditingController(
+      text: _format(widget.profile.activityFactor),
+    );
+    _goal = widget.profile.goal;
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _height.dispose();
+    _weight.dispose();
+    _age.dispose();
+    _activityFactor.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
         backgroundColor: const Color(0xFF211318),
         title: const Text('Edit profil fisik'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _textField(name, 'Nama'),
+              _textField(_name, 'Nama'),
               const SizedBox(height: 9),
-              _textField(height, 'Tinggi badan (cm)', numeric: true),
+              _textField(_height, 'Tinggi badan (cm)', numeric: true),
               const SizedBox(height: 9),
-              _textField(weight, 'Berat badan (kg)', numeric: true),
+              _textField(_weight, 'Berat badan (kg)', numeric: true),
+              const SizedBox(height: 9),
+              _textField(_age, 'Usia (tahun)', numeric: true),
+              const SizedBox(height: 9),
+              _textField(
+                _activityFactor,
+                'Faktor aktivitas harian (1–3)',
+                numeric: true,
+              ),
               const SizedBox(height: 9),
               DropdownButtonFormField<String>(
-                initialValue: goal,
+                initialValue: _goal,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Tujuan'),
                 items: const [
                   DropdownMenuItem(value: 'Bulking', child: Text('Bulking')),
@@ -324,7 +397,7 @@ Future<void> _editProfile(BuildContext context, MaxRepState state) async {
                   ),
                 ],
                 onChanged: (value) =>
-                    setDialogState(() => goal = value ?? goal),
+                    setState(() => _goal = value ?? _goal),
               ),
             ],
           ),
@@ -336,27 +409,39 @@ Future<void> _editProfile(BuildContext context, MaxRepState state) async {
           ),
           FilledButton(
             onPressed: () {
-              final heightCm = double.tryParse(height.text);
-              final weightKg = double.tryParse(weight.text);
-              if (name.text.trim().isEmpty ||
+              final heightCm = double.tryParse(_height.text);
+              final weightKg = double.tryParse(_weight.text);
+              final ageYears = int.tryParse(_age.text);
+              final activity = double.tryParse(_activityFactor.text);
+              if (_name.text.trim().isEmpty ||
                   heightCm == null ||
                   weightKg == null ||
+                  ageYears == null ||
+                  activity == null ||
                   heightCm <= 0 ||
-                  weightKg <= 0) {
+                  weightKg <= 0 ||
+                  ageYears <= 0 ||
+                  ageYears > 120 ||
+                  activity < 1 ||
+                  activity > 3) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Isi nama dan ukuran fisik yang valid.'),
+                    content: Text(
+                      'Periksa nama, ukuran fisik, usia, dan faktor aktivitas.',
+                    ),
                   ),
                 );
                 return;
               }
               Navigator.pop(
                 context,
-                state.profile.copyWith(
-                  name: name.text.trim(),
+                widget.profile.copyWith(
+                  name: _name.text.trim(),
                   heightCm: heightCm,
                   weightKg: weightKg,
-                  goal: goal,
+                  goal: _goal,
+                  age: ageYears,
+                  activityFactor: activity,
                 ),
               );
             },
@@ -364,13 +449,17 @@ Future<void> _editProfile(BuildContext context, MaxRepState state) async {
             child: const Text('Simpan'),
           ),
         ],
-      ),
-    ),
+      );
+}
+
+Future<void> _addRecord(BuildContext context, MaxRepState state) async {
+  final result = await showDialog<PersonalRecord>(
+    context: context,
+    builder: (_) => const _PersonalRecordDialog(),
   );
-  name.dispose();
-  height.dispose();
-  weight.dispose();
-  if (result != null) state.updateProfile(result);
+  if (result != null) {
+    state.updateRecord(result.exerciseName, result.weightKg);
+  }
 }
 
 Future<void> _editRecord(
@@ -378,39 +467,99 @@ Future<void> _editRecord(
   MaxRepState state,
   PersonalRecord record,
 ) async {
-  final weight = TextEditingController(text: _format(record.weightKg));
-  final result = await showDialog<double>(
+  final result = await showDialog<PersonalRecord>(
     context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: const Color(0xFF211318),
-      title: Text('Update ${record.exerciseName}'),
-      content: _textField(weight, 'Beban terbaik (kg)', numeric: true),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Batal'),
-        ),
-        FilledButton(
-          onPressed: () {
-            final value = double.tryParse(weight.text);
-            if (value != null && value > 0) {
-              Navigator.pop(context, value);
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Beban PR harus lebih besar dari 0.'),
-                ),
-              );
-            }
-          },
-          style: FilledButton.styleFrom(backgroundColor: maxRepRed),
-          child: const Text('Update PR'),
-        ),
-      ],
-    ),
+    builder: (_) => _PersonalRecordDialog(record: record),
   );
-  weight.dispose();
-  if (result != null) state.updateRecord(record.exerciseName, result);
+  if (result != null) {
+    state.updateRecord(result.exerciseName, result.weightKg);
+  }
+}
+
+class _PersonalRecordDialog extends StatefulWidget {
+  const _PersonalRecordDialog({this.record});
+
+  final PersonalRecord? record;
+
+  @override
+  State<_PersonalRecordDialog> createState() => _PersonalRecordDialogState();
+}
+
+class _PersonalRecordDialogState extends State<_PersonalRecordDialog> {
+  late final TextEditingController _name;
+  late final TextEditingController _weight;
+
+  @override
+  void initState() {
+    super.initState();
+    _name = TextEditingController(text: widget.record?.exerciseName ?? '');
+    _weight = TextEditingController(
+      text: widget.record == null ? '' : _format(widget.record!.weightKg),
+    );
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _weight.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: const Color(0xFF211318),
+    title: Text(
+      widget.record == null
+          ? 'Tambah personal record'
+          : 'Update ${widget.record!.exerciseName}',
+    ),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.record == null) ...[
+            _textField(_name, 'Nama gerakan'),
+            const SizedBox(height: 9),
+          ],
+          _textField(_weight, 'Beban terbaik (kg)', numeric: true),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Batal'),
+      ),
+      FilledButton(
+        onPressed: () {
+          final value = double.tryParse(_weight.text);
+          final name = widget.record?.exerciseName ?? _name.text.trim();
+          if (name.isEmpty || value == null || value <= 0) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  widget.record == null
+                      ? 'Isi nama gerakan dan beban PR yang valid.'
+                      : 'Beban PR harus lebih besar dari 0.',
+                ),
+              ),
+            );
+            return;
+          }
+          Navigator.pop(
+            context,
+            PersonalRecord(
+              exerciseName: name,
+              weightKg: value,
+              achievedAt: DateTime.now(),
+            ),
+          );
+        },
+        style: FilledButton.styleFrom(backgroundColor: maxRepRed),
+        child: Text(widget.record == null ? 'Simpan PR' : 'Update PR'),
+      ),
+    ],
+  );
 }
 
 class _ProfileMetric extends StatelessWidget {

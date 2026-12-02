@@ -140,7 +140,7 @@ class _NutritionPageState extends State<NutritionPage> {
                 child: _LogCard(
                   entry: entry,
                   onChanged: (value) => widget.state.toggleFood(entry, value),
-                  onRemove: () => widget.state.removeFood(entry),
+                  onRemove: () => _removeFood(context, entry),
                 ),
               ),
             ),
@@ -160,168 +160,254 @@ class _NutritionPageState extends State<NutritionPage> {
 
   void _addMenuToLog(BuildContext context, MealMenuItem menu) {
     widget.state.addFoodToLog(menu);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${menu.name} ditambahkan ke log hari ini.')),
-    );
+    _showNutritionSuccess(context, '${menu.name} ditambahkan ke log hari ini.');
+  }
+
+  void _removeFood(BuildContext context, MealLogEntry entry) {
+    widget.state.removeFood(entry);
+    _showNutritionSuccess(context, 'Log ${entry.menu.name} berhasil dihapus.');
   }
 
   Future<void> _editTargets(BuildContext context) async {
-    final calorie = TextEditingController(
-      text: '${widget.state.calorieTarget}',
-    );
-    final protein = TextEditingController(
-      text: '${widget.state.proteinTarget}',
-    );
     final result = await showDialog<(int, int)>(
       context: context,
-      builder: (context) => _InputDialog(
+      builder: (_) => _InputDialog(
         title: 'Sesuaikan target harian',
-        fields: [
-          _DialogField(label: 'Kalori (kkal)', controller: calorie),
-          _DialogField(label: 'Protein (g)', controller: protein),
-        ],
+        calories: widget.state.calorieTarget,
+        protein: widget.state.proteinTarget,
       ),
     );
-    calorie.dispose();
-    protein.dispose();
-    if (result != null) {
+    if (result != null && context.mounted) {
       widget.state.setNutritionTargets(calories: result.$1, protein: result.$2);
+      _showNutritionSuccess(context, 'Target harian berhasil disimpan.');
     }
   }
 
   Future<void> _addCustomMenu(BuildContext context) async {
-    final name = TextEditingController();
-    final calories = TextEditingController();
-    final protein = TextEditingController();
-    final carbs = TextEditingController();
-    final fat = TextEditingController();
-    final serving = TextEditingController(text: '1 porsi');
-    String category = widget.state.modeLabel;
-    String mealTime = 'Snack';
     final result = await showDialog<MealMenuItem>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF211318),
-          title: const Text('Buat menu custom'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _field(name, 'Nama menu'),
-                const SizedBox(height: 8),
-                _field(serving, 'Takaran saji'),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: category,
-                  decoration: const InputDecoration(labelText: 'Kategori'),
-                  items: const [
-                    DropdownMenuItem(value: 'Bulking', child: Text('Bulking')),
-                    DropdownMenuItem(value: 'Cutting', child: Text('Cutting')),
-                    DropdownMenuItem(
-                      value: 'Sumber Protein',
-                      child: Text('Sumber Protein'),
-                    ),
-                  ],
-                  onChanged: (value) =>
-                      setDialogState(() => category = value ?? category),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: mealTime,
-                  decoration: const InputDecoration(labelText: 'Waktu makan'),
-                  items: const [
-                    DropdownMenuItem(value: 'Sarapan', child: Text('Sarapan')),
-                    DropdownMenuItem(
-                      value: 'Makan Utama',
-                      child: Text('Makan Utama'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Pre-Workout',
-                      child: Text('Pre-Workout'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Post-Workout',
-                      child: Text('Post-Workout'),
-                    ),
-                    DropdownMenuItem(value: 'Snack', child: Text('Snack')),
-                  ],
-                  onChanged: (value) =>
-                      setDialogState(() => mealTime = value ?? mealTime),
-                ),
-                const SizedBox(height: 8),
-                _field(calories, 'Kalori (kkal)', numeric: true),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _field(protein, 'Protein (g)', numeric: true),
-                    ),
-                    const SizedBox(width: 7),
-                    Expanded(child: _field(carbs, 'Karbo (g)', numeric: true)),
-                    const SizedBox(width: 7),
-                    Expanded(child: _field(fat, 'Lemak (g)', numeric: true)),
-                  ],
-                ),
-              ],
+      builder: (_) =>
+          _CustomMenuDialog(initialCategory: widget.state.modeLabel),
+    );
+    if (result != null && context.mounted) {
+      widget.state.addCustomMenu(result);
+      _showNutritionSuccess(context, '${result.name} berhasil disimpan.');
+    }
+  }
+}
+
+void _showNutritionSuccess(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF211318),
+        duration: const Duration(seconds: 2),
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: maxRepGreen.withValues(alpha: 0.45)),
+        ),
+        content: Row(
+          children: [
+            const Icon(
+              Icons.check_circle_rounded,
+              color: maxRepGreen,
+              size: 20,
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final kcal = int.tryParse(calories.text);
-                final p = double.tryParse(protein.text);
-                final c = double.tryParse(carbs.text);
-                final f = double.tryParse(fat.text);
-                if (name.text.trim().isEmpty ||
-                    kcal == null ||
-                    p == null ||
-                    c == null ||
-                    f == null ||
-                    kcal <= 0 ||
-                    serving.text.trim().isEmpty ||
-                    p < 0 ||
-                    c < 0 ||
-                    f < 0) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Isi nama dan angka nutrisi yang valid.'),
-                    ),
-                  );
-                  return;
-                }
-                Navigator.pop(
-                  context,
-                  MealMenuItem(
-                    id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
-                    name: name.text.trim(),
-                    category: category,
-                    servingSize: serving.text.trim(),
-                    mealTime: mealTime,
-                    calories: kcal,
-                    protein: p,
-                    carbs: c,
-                    fat: f,
-                    description: 'Menu tambahan buatanmu sendiri.',
-                  ),
-                );
-              },
-              style: FilledButton.styleFrom(backgroundColor: maxRepRed),
-              child: const Text('Simpan & log'),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: maxRepText,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),
       ),
     );
-    for (final controller in [name, calories, protein, carbs, fat, serving]) {
-      controller.dispose();
-    }
-    if (result != null) widget.state.addCustomMenu(result);
+}
+
+class _CustomMenuDialog extends StatefulWidget {
+  const _CustomMenuDialog({required this.initialCategory});
+
+  final String initialCategory;
+
+  @override
+  State<_CustomMenuDialog> createState() => _CustomMenuDialogState();
+}
+
+class _CustomMenuDialogState extends State<_CustomMenuDialog> {
+  late final TextEditingController _name;
+  late final TextEditingController _calories;
+  late final TextEditingController _protein;
+  late final TextEditingController _carbs;
+  late final TextEditingController _fat;
+  late final TextEditingController _description;
+  late final TextEditingController _serving;
+  late String _category;
+  String _mealTime = 'Snack';
+
+  @override
+  void initState() {
+    super.initState();
+    _name = TextEditingController();
+    _calories = TextEditingController();
+    _protein = TextEditingController();
+    _carbs = TextEditingController();
+    _fat = TextEditingController();
+    _description = TextEditingController(
+      text: 'Menu tambahan buatanmu sendiri.',
+    );
+    _serving = TextEditingController(text: '1 porsi');
+    _category = widget.initialCategory;
   }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _calories.dispose();
+    _protein.dispose();
+    _carbs.dispose();
+    _fat.dispose();
+    _description.dispose();
+    _serving.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: const Color(0xFF211318),
+    title: const Text('Buat menu custom'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _field(_name, 'Nama menu'),
+          const SizedBox(height: 8),
+          _field(_serving, 'Takaran saji'),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            initialValue: _category,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Kategori'),
+            items: const [
+              DropdownMenuItem(value: 'Bulking', child: Text('Bulking')),
+              DropdownMenuItem(value: 'Cutting', child: Text('Cutting')),
+              DropdownMenuItem(
+                value: 'Sumber Protein',
+                child: Text('Sumber Protein'),
+              ),
+            ],
+            onChanged: (value) =>
+                setState(() => _category = value ?? _category),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _description,
+            minLines: 2,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Deskripsi menu',
+              alignLabelWithHint: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            initialValue: _mealTime,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Waktu makan'),
+            items: const [
+              DropdownMenuItem(value: 'Sarapan', child: Text('Sarapan')),
+              DropdownMenuItem(
+                value: 'Makan Utama',
+                child: Text('Makan Utama'),
+              ),
+              DropdownMenuItem(
+                value: 'Pre-Workout',
+                child: Text('Pre-Workout'),
+              ),
+              DropdownMenuItem(
+                value: 'Post-Workout',
+                child: Text('Post-Workout'),
+              ),
+              DropdownMenuItem(value: 'Snack', child: Text('Snack')),
+            ],
+            onChanged: (value) =>
+                setState(() => _mealTime = value ?? _mealTime),
+          ),
+          const SizedBox(height: 8),
+          _field(_calories, 'Kalori (kkal)', numeric: true),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: _field(_protein, 'Protein (g)', numeric: true)),
+              const SizedBox(width: 7),
+              Expanded(child: _field(_carbs, 'Karbo (g)', numeric: true)),
+              const SizedBox(width: 7),
+              Expanded(child: _field(_fat, 'Lemak (g)', numeric: true)),
+            ],
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Batal'),
+      ),
+      FilledButton(
+        onPressed: () {
+          final kcal = int.tryParse(_calories.text);
+          final protein = double.tryParse(_protein.text);
+          final carbs = double.tryParse(_carbs.text);
+          final fat = double.tryParse(_fat.text);
+          if (_name.text.trim().isEmpty ||
+              kcal == null ||
+              protein == null ||
+              carbs == null ||
+              fat == null ||
+              kcal <= 0 ||
+              _serving.text.trim().isEmpty ||
+              protein < 0 ||
+              carbs < 0 ||
+              fat < 0) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Isi nama dan angka nutrisi yang valid.'),
+              ),
+            );
+            return;
+          }
+          Navigator.pop(
+            context,
+            MealMenuItem(
+              id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
+              name: _name.text.trim(),
+              category: _category,
+              servingSize: _serving.text.trim(),
+              mealTime: _mealTime,
+              calories: kcal,
+              protein: protein,
+              carbs: carbs,
+              fat: fat,
+              description: _description.text.trim(),
+            ),
+          );
+        },
+        style: FilledButton.styleFrom(backgroundColor: maxRepRed),
+        child: const Text('Simpan & log'),
+      ),
+    ],
+  );
 }
 
 class _PageHeading extends StatelessWidget {
@@ -939,24 +1025,54 @@ class _LogCard extends StatelessWidget {
   );
 }
 
-class _InputDialog extends StatelessWidget {
-  const _InputDialog({required this.title, required this.fields});
+class _InputDialog extends StatefulWidget {
+  const _InputDialog({
+    required this.title,
+    required this.calories,
+    required this.protein,
+  });
+
   final String title;
-  final List<_DialogField> fields;
+  final int calories;
+  final int protein;
+
+  @override
+  State<_InputDialog> createState() => _InputDialogState();
+}
+
+class _InputDialogState extends State<_InputDialog> {
+  late final TextEditingController _calories;
+  late final TextEditingController _protein;
+
+  @override
+  void initState() {
+    super.initState();
+    _calories = TextEditingController(text: '${widget.calories}');
+    _protein = TextEditingController(text: '${widget.protein}');
+  }
+
+  @override
+  void dispose() {
+    _calories.dispose();
+    _protein.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     backgroundColor: const Color(0xFF211318),
-    title: Text(title),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: fields
-          .map(
-            (field) => Padding(
-              padding: const EdgeInsets.only(bottom: 9),
-              child: _field(field.controller, field.label, numeric: true),
-            ),
-          )
-          .toList(),
+    title: Text(widget.title),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: _field(_calories, 'Kalori (kkal)', numeric: true),
+          ),
+          _field(_protein, 'Protein (g)', numeric: true),
+        ],
+      ),
     ),
     actions: [
       TextButton(
@@ -965,11 +1081,13 @@ class _InputDialog extends StatelessWidget {
       ),
       FilledButton(
         onPressed: () {
-          final values = fields
-              .map((field) => int.tryParse(field.controller.text))
-              .toList();
-          if (values.every((value) => value != null && value > 0)) {
-            Navigator.pop(context, (values[0]!, values[1]!));
+          final calories = int.tryParse(_calories.text);
+          final protein = int.tryParse(_protein.text);
+          if (calories != null &&
+              protein != null &&
+              calories > 0 &&
+              protein > 0) {
+            Navigator.pop(context, (calories, protein));
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -983,12 +1101,6 @@ class _InputDialog extends StatelessWidget {
       ),
     ],
   );
-}
-
-class _DialogField {
-  const _DialogField({required this.label, required this.controller});
-  final String label;
-  final TextEditingController controller;
 }
 
 Widget _field(
