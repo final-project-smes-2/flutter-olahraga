@@ -7,6 +7,7 @@ import 'pages/history_page.dart';
 import 'pages/home_page.dart';
 import 'pages/login_page.dart';
 import 'pages/nutrition_page.dart';
+import 'pages/welcome_page.dart';
 import 'pages/workout_session_page.dart';
 import 'widgets/app_alert.dart';
 import 'widgets/liquid_glass.dart';
@@ -22,6 +23,7 @@ class IronLogApp extends StatefulWidget {
 
 class _IronLogAppState extends State<IronLogApp> {
   final MaxRepState _state = MaxRepState();
+  bool _showLogin = false;
 
   @override
   void dispose() {
@@ -73,7 +75,9 @@ class _IronLogAppState extends State<IronLogApp> {
       animation: _state,
       builder: (context, _) => _state.isLoggedIn
           ? MainNavigationPage(state: _state)
-          : LoginPage(state: _state),
+          : _showLogin
+          ? LoginPage(state: _state)
+          : WelcomePage(onContinue: () => setState(() => _showLogin = true)),
     ),
   );
 }

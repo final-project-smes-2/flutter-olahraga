@@ -278,6 +278,20 @@ void main() {
     expect(find.text('Nutrisi'), findsOneWidget);
   });
 
+  testWidgets('welcome page appears before login and continues to sign in', (
+    tester,
+  ) async {
+    _useDemoViewport(tester);
+    await tester.pumpWidget(const IronLogApp());
+
+    expect(find.text('Bangun versi\nterkuat dirimu.'), findsOneWidget);
+    expect(find.text('Masuk ke akunmu'), findsNothing);
+    await tester.tap(find.text('Mulai Sekarang'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Masuk ke akunmu'), findsOneWidget);
+  });
+
   testWidgets('daily progress sheet submits a selected intensity', (
     tester,
   ) async {
@@ -483,6 +497,8 @@ void main() {
   ) async {
     _useDemoViewport(tester);
     await tester.pumpWidget(const IronLogApp());
+    await tester.tap(find.text('Mulai Sekarang'));
+    await tester.pumpAndSettle();
     final registerButton = find.text('Daftar Akun Baru');
     await tester.ensureVisible(registerButton);
     await tester.tap(registerButton);
@@ -567,6 +583,8 @@ void main() {
 
 Future<void> _signInAsGuest(WidgetTester tester) async {
   await tester.pumpWidget(const IronLogApp());
+  await tester.tap(find.text('Mulai Sekarang'));
+  await tester.pumpAndSettle();
   expect(find.text('Masuk ke akunmu'), findsOneWidget);
   final guestButton = find.text('Masuk sebagai Tamu (1-Klik)');
   await tester.ensureVisible(guestButton);
