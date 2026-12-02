@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/workout_model.dart';
+import 'media_images.dart';
 
 enum NutritionMode { bulking, diet }
 
@@ -12,12 +13,18 @@ class MaxRepState extends ChangeNotifier {
     heightCm: 165,
     weightKg: 59,
     goal: 'Bulking',
+    avatarUrl: MediaImages.profileAvatar,
   );
 
   final List<WorkoutRoutine> routines = _makeRoutines();
   final List<WorkoutHistory> history = _makeHistory();
   final List<PersonalRecord> records = _makeRecords();
+<<<<<<< HEAD
   final List<MealMenuItem> menus = _makeMenus().toList();
+=======
+  final List<MealMenuItem> menus = _makeMenus();
+  final List<ExploreMediaItem> exploreGallery = _makeExploreGallery();
+>>>>>>> 8da6641a0212c3ebd5f9083d9abbdbe788716187
   final List<DailyProgressEntry> dailyProgress = [];
   final Map<String, String> _credentials = {demoEmail: demoPassword};
   final Map<String, UserProfile> _registeredProfiles = {
@@ -26,6 +33,7 @@ class MaxRepState extends ChangeNotifier {
       heightCm: 165,
       weightKg: 59,
       goal: 'Bulking',
+      avatarUrl: MediaImages.profileAvatar,
     ),
   };
   final Map<String, (int?, int?)> _userNutritionTargets = {};
@@ -319,6 +327,7 @@ class MaxRepState extends ChangeNotifier {
       goal: goal,
       age: age,
       activityFactor: activityFactor,
+      avatarUrl: MediaImages.profileAvatar,
     );
     _credentials[normalizedEmail] = password;
     _registeredProfiles[normalizedEmail] = profile;
@@ -532,25 +541,30 @@ List<WorkoutRoutine> _makeRoutines() => [
     category: 'Push',
     targetMuscles: 'Dada, bahu, trisep',
     estimatedMinutes: 55,
+    imageUrl: MediaImages.workoutPush,
     exercises: [
       ExerciseItem(
         name: 'Barbell Bench Press',
         muscleGroup: 'Dada',
+        imageUrl: MediaImages.workoutBench,
         sets: _sets(45, 8),
       ),
       ExerciseItem(
         name: 'Incline Dumbbell Press',
         muscleGroup: 'Dada atas',
+        imageUrl: MediaImages.workoutPush,
         sets: _sets(16, 10),
       ),
       ExerciseItem(
         name: 'Cable Lateral Raise',
         muscleGroup: 'Bahu',
+        imageUrl: MediaImages.workoutUpper,
         sets: _sets(7.5, 12),
       ),
       ExerciseItem(
         name: 'Triceps Pushdown',
         muscleGroup: 'Trisep',
+        imageUrl: MediaImages.workoutGymHero,
         sets: _sets(20, 12),
       ),
     ],
@@ -561,25 +575,30 @@ List<WorkoutRoutine> _makeRoutines() => [
     category: 'Pull',
     targetMuscles: 'Punggung, bisep',
     estimatedMinutes: 60,
+    imageUrl: MediaImages.workoutPull,
     exercises: [
       ExerciseItem(
         name: 'Lat Pulldown',
         muscleGroup: 'Punggung',
+        imageUrl: MediaImages.workoutPull,
         sets: _sets(40, 10),
       ),
       ExerciseItem(
         name: 'Seated Cable Row',
         muscleGroup: 'Punggung',
+        imageUrl: MediaImages.workoutGymHero,
         sets: _sets(35, 10),
       ),
       ExerciseItem(
         name: 'Face Pull',
         muscleGroup: 'Bahu belakang',
+        imageUrl: MediaImages.workoutUpper,
         sets: _sets(15, 15),
       ),
       ExerciseItem(
         name: 'Dumbbell Curl',
         muscleGroup: 'Bisep',
+        imageUrl: MediaImages.workoutBarbell,
         sets: _sets(10, 10),
       ),
     ],
@@ -590,25 +609,30 @@ List<WorkoutRoutine> _makeRoutines() => [
     category: 'Legs',
     targetMuscles: 'Paha, glute, core',
     estimatedMinutes: 65,
+    imageUrl: MediaImages.workoutLegs,
     exercises: [
       ExerciseItem(
         name: 'Barbell Squat',
         muscleGroup: 'Paha depan',
+        imageUrl: MediaImages.workoutLegs,
         sets: _sets(55, 8),
       ),
       ExerciseItem(
         name: 'Romanian Deadlift',
         muscleGroup: 'Hamstring',
+        imageUrl: MediaImages.workoutBarbell,
         sets: _sets(45, 10),
       ),
       ExerciseItem(
         name: 'Leg Press',
         muscleGroup: 'Paha',
+        imageUrl: MediaImages.workoutGymHero,
         sets: _sets(100, 12),
       ),
       ExerciseItem(
         name: 'Standing Calf Raise',
         muscleGroup: 'Betis',
+        imageUrl: MediaImages.cardioRunning,
         sets: _sets(35, 15),
       ),
     ],
@@ -619,20 +643,24 @@ List<WorkoutRoutine> _makeRoutines() => [
     category: 'Custom',
     targetMuscles: 'Tubuh atas',
     estimatedMinutes: 35,
+    imageUrl: MediaImages.workoutUpper,
     exercises: [
       ExerciseItem(
         name: 'Dumbbell Bench Press',
         muscleGroup: 'Dada',
+        imageUrl: MediaImages.workoutBench,
         sets: _sets(18, 10),
       ),
       ExerciseItem(
         name: 'Cable Row',
         muscleGroup: 'Punggung',
+        imageUrl: MediaImages.workoutPull,
         sets: _sets(30, 10),
       ),
       ExerciseItem(
         name: 'Shoulder Press',
         muscleGroup: 'Bahu',
+        imageUrl: MediaImages.workoutUpper,
         sets: _sets(12, 10),
       ),
     ],
@@ -710,6 +738,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 52,
     carbs: 78,
     fat: 16,
+    imageUrl: MediaImages.bulkChickenRice,
     description:
         'Kombinasi karbohidrat cepat serap dan protein lengkap untuk pemulihan & surplus kalori harian.',
   ),
@@ -723,6 +752,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 42,
     carbs: 68,
     fat: 18,
+    imageUrl: MediaImages.bulkMassGainer,
     description:
         'Praktis menambah kalori cair setelah latihan tanpa membuat perut terasa terlalu penuh.',
   ),
@@ -736,6 +766,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 46,
     carbs: 82,
     fat: 21,
+    imageUrl: MediaImages.bulkBeefBowl,
     description:
         'Kaya protein hewani, zat besi, dan kreatin alami untuk mendukung kekuatan angkatan berat.',
   ),
@@ -749,6 +780,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 30,
     carbs: 42,
     fat: 26,
+    imageUrl: MediaImages.bulkAvocadoEggs,
     description:
         'Sarapan padat nutrisi dengan lemak sehat dan protein berkualitas untuk energi pagi.',
   ),
@@ -762,6 +794,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 44,
     carbs: 66,
     fat: 15,
+    imageUrl: MediaImages.bulkTempehRice,
     description:
         'Perpaduan protein nabati dan hewani yang ekonomis dan tinggi serat.',
   ),
@@ -775,6 +808,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 46,
     carbs: 34,
     fat: 6,
+    imageUrl: MediaImages.cutChickenBroccoli,
     description:
         'Rasio protein terhadap kalori sangat tinggi, mengenyangkan dengan lemak minimal.',
   ),
@@ -788,6 +822,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 28,
     carbs: 5,
     fat: 9,
+    imageUrl: MediaImages.cutEggSpinach,
     description:
         'Sumber protein rendah kalori untuk membantu menjaga massa otot saat defisit.',
   ),
@@ -801,6 +836,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 38,
     carbs: 28,
     fat: 8,
+    imageUrl: MediaImages.cutGrilledFish,
     description:
         'Protein tinggi yang mudah dicerna dengan kontrol kalori ketat.',
   ),
@@ -814,6 +850,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 20,
     carbs: 18,
     fat: 4,
+    imageUrl: MediaImages.cutYogurtBerries,
     description:
         'Camilan tinggi protein untuk membantu menahan lapar di malam hari.',
   ),
@@ -827,6 +864,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 36,
     carbs: 16,
     fat: 11,
+    imageUrl: MediaImages.cutTofuEdamame,
     description:
         'Menu tinggi volume dan serat yang ramah kantong untuk fase cutting.',
   ),
@@ -840,6 +878,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 25,
     carbs: 2,
     fat: 1,
+    imageUrl: MediaImages.proteinWhey,
     description: 'Pilihan protein praktis dan cepat setelah latihan.',
   ),
   MealMenuItem(
@@ -852,6 +891,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 31,
     carbs: 0,
     fat: 3.6,
+    imageUrl: MediaImages.proteinChicken,
     description:
         'Standar protein rendah lemak untuk membangun dan mempertahankan otot.',
   ),
@@ -865,6 +905,7 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 18,
     carbs: 1.5,
     fat: 15,
+    imageUrl: MediaImages.proteinBoiledEggs,
     description:
         'Asam amino esensial lengkap dan mikronutrien untuk menu harian.',
   ),
@@ -878,6 +919,98 @@ List<MealMenuItem> _makeMenus() => const [
     protein: 28,
     carbs: 14,
     fat: 14,
+    imageUrl: MediaImages.proteinTempeh,
     description: 'Protein nabati lokal tinggi serat dan terjangkau.',
+  ),
+];
+
+List<ExploreMediaItem> _makeExploreGallery() => const [
+  ExploreMediaItem(
+    id: 'exp-food-1',
+    title: 'Meal Prep Tinggi Protein',
+    category: 'Makanan',
+    group: 'Makanan',
+    subtitle: 'Dada ayam grill, nasi hangat & sayuran hijau',
+    detail:
+        'Siapkan 3–4 kotak meal prep sekaligus agar asupan protein harian 1,6–2,2 g/kg berat badan selalu terjaga tanpa repot memasak setiap hari.',
+    tag: '52g Protein · Bulking',
+    imageUrl: MediaImages.bulkChickenRice,
+  ),
+  ExploreMediaItem(
+    id: 'exp-food-2',
+    title: 'Bowl Cutting Rendah Lemak',
+    category: 'Makanan',
+    group: 'Makanan',
+    subtitle: 'Tinggi serat, kenyang lebih lama saat defisit',
+    detail:
+        'Perbanyak sayuran hijau, brokoli, dan protein tanpa lemak agar volume makanan besar namun kalori tetap rendah selama fase cutting.',
+    tag: '390 kkal · Cutting',
+    imageUrl: MediaImages.cutChickenBroccoli,
+  ),
+  ExploreMediaItem(
+    id: 'exp-food-3',
+    title: 'Smoothie & Shake Post-Workout',
+    category: 'Suplemen',
+    group: 'Makanan',
+    subtitle: 'Karbo cepat + protein untuk recovery otot',
+    detail:
+        'Konsumsi shake whey, pisang, dan oat dalam 30–60 menit setelah latihan berat untuk mempercepat pemulihan glikogen dan sintesis otot.',
+    tag: '42g Protein · Cepat Serap',
+    imageUrl: MediaImages.bulkMassGainer,
+  ),
+  ExploreMediaItem(
+    id: 'exp-sport-1',
+    title: 'Latihan Kekuatan Barbell',
+    category: 'Olahraga',
+    group: 'Olahraga',
+    subtitle: 'Bench press & compound lift untuk massa otot',
+    detail:
+        'Fokus pada gerakan compound seperti bench press, squat, dan deadlift dengan progressive overload bertahap 2,5 kg saat repetisi target tercapai.',
+    tag: 'Strength · Push/Pull',
+    imageUrl: MediaImages.workoutBarbell,
+  ),
+  ExploreMediaItem(
+    id: 'exp-sport-2',
+    title: 'Leg Day & Kekuatan Kaki',
+    category: 'Olahraga',
+    group: 'Olahraga',
+    subtitle: 'Squat, RDL & leg press bangun fondasi tubuh',
+    detail:
+        'Jangan lewatkan latihan kaki—otot paha dan glute merupakan kelompok otot terbesar yang mendukung stabilitas, hormon anabolik, dan performa angkatan.',
+    tag: 'Lower Body · 65 mnt',
+    imageUrl: MediaImages.workoutLegs,
+  ),
+  ExploreMediaItem(
+    id: 'exp-other-1',
+    title: 'Kardio & Daya Tahan',
+    category: 'Kardio',
+    group: 'Lainnya',
+    subtitle: 'Lari ringan Zone 2 untuk kesehatan jantung',
+    detail:
+        'Tambahkan 20–30 menit kardio intensitas sedang 2–3× seminggu untuk meningkatkan kapasitas pemulihan antar set dan membakar kalori ekstra.',
+    tag: 'Zone 2 · 25 mnt',
+    imageUrl: MediaImages.cardioRunning,
+  ),
+  ExploreMediaItem(
+    id: 'exp-other-2',
+    title: 'Mobilitas & Stretching',
+    category: 'Pemulihan',
+    group: 'Lainnya',
+    subtitle: 'Pemanasan dinamis & peregangan pasca latihan',
+    detail:
+        'Luangkan 5–10 menit pemanasan dinamis sebelum mengangkat beban dan stretching statis setelahnya agar sendi bahu, pinggul, dan lutut tetap aman.',
+    tag: 'Mobility · Anti Cedera',
+    imageUrl: MediaImages.recoveryStretching,
+  ),
+  ExploreMediaItem(
+    id: 'exp-other-3',
+    title: 'Hidrasi & Elektrolit Harian',
+    category: 'Hidrasi',
+    group: 'Lainnya',
+    subtitle: 'Minimal 2,5–3,5 liter air setiap hari',
+    detail:
+        'Dehidrasi ringan sebesar 2% saja dapat menurunkan tenaga angkatan dan fokus. Minum air secara berkala sebelum, selama, dan setelah sesi latihan.',
+    tag: '3L / Hari · Performa',
+    imageUrl: MediaImages.hydrationWater,
   ),
 ];

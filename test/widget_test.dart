@@ -117,10 +117,29 @@ void main() {
           (menu) =>
               menu.servingSize.isNotEmpty &&
               menu.mealTime.isNotEmpty &&
-              menu.description.isNotEmpty,
+              menu.description.isNotEmpty &&
+              menu.imageUrl.startsWith('https://'),
         ),
         isTrue,
       );
+      expect(
+        state.routines.every(
+          (routine) =>
+              routine.imageUrl.startsWith('https://') &&
+              routine.exercises.every(
+                (exercise) => exercise.imageUrl.startsWith('https://'),
+              ),
+        ),
+        isTrue,
+      );
+      expect(state.exploreGallery, isNotEmpty);
+      expect(
+        state.exploreGallery.every(
+          (item) => item.imageUrl.startsWith('https://'),
+        ),
+        isTrue,
+      );
+      expect(state.profile.avatarUrl, startsWith('https://'));
       final originalCalories = state.caloriesConsumed;
       final bulkingTarget = state.calorieTarget;
       state.setMode(NutritionMode.diet);
@@ -468,13 +487,13 @@ void main() {
       scrollable: _listScrollable(tester),
     );
     expect(cuttingHeading, findsOneWidget);
-    final proteinFilter = find.text('Sumber Protein');
+    final proteinFilter = find.widgetWithText(ChoiceChip, 'Sumber Protein');
     await tester.scrollUntilVisible(
       proteinFilter,
-      500,
+      200,
       scrollable: _listScrollable(tester),
     );
-    await tester.drag(_listScrollable(tester), const Offset(0, 100));
+    await tester.ensureVisible(proteinFilter);
     await tester.pumpAndSettle();
     await tester.tap(proteinFilter);
     await tester.pumpAndSettle();
@@ -579,6 +598,38 @@ void main() {
     expect(find.text('Masuk ke akunmu'), findsOneWidget);
     expect(find.text('MaxRep'), findsOneWidget);
   });
+
+  testWidgets(
+    'network image showcase filters food, workout, and lifestyle examples',
+    (tester) async {
+      _useDemoViewport(tester);
+      await _signInAsGuest(tester);
+
+      final showcaseHeading = find.text('Contoh Makanan, Olahraga & Lainnya');
+      await tester.scrollUntilVisible(
+        showcaseHeading,
+        400,
+        scrollable: _listScrollable(tester),
+      );
+      await tester.pumpAndSettle();
+
+      expect(showcaseHeading, findsOneWidget);
+      expect(find.byType(Image), findsWidgets);
+
+      final lainnyaChip = find.widgetWithText(ChoiceChip, 'Lainnya');
+      await tester.ensureVisible(lainnyaChip);
+      await tester.tap(lainnyaChip);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kardio & Daya Tahan'), findsOneWidget);
+      await tester.tap(find.text('Kardio & Daya Tahan'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Zone 2 · 25 mnt'), findsWidgets);
+      await tester.tap(find.text('Mengerti'));
+      await tester.pumpAndSettle();
+    },
+  );
 }
 
 Future<void> _signInAsGuest(WidgetTester tester) async {
