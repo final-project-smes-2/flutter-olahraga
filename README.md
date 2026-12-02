@@ -18,11 +18,6 @@ Catatan latihan dan nutrisi yang terpisah membuat progressive overload, waktu is
 - Login, registrasi profil demo, akun tamu satu klik, dan logout; autentikasi berjalan lokal tanpa backend.
 - Antarmuka gelap merah dengan kartu frosted-glass dan panduan singkat pada fitur penting.
 
-### Akun demo
-
-- **Email:** `raihaan@maxrep.app`
-- **Password:** `maxrep123`
-
 Email dan password akun baru hanya disimpan di memori aplikasi untuk keperluan demo dan akan hilang saat aplikasi dimulai ulang.
 
 ## Struktur
@@ -59,19 +54,4 @@ flutter analyze
 flutter test
 ```
 
-## Poster proyek
 
-- **Judul:** MaxRep — Workout, Gym, Diet & Bulking Tracker
-- **Tagline:** Catat Beban, Atur Diet & Bulking, Capai Performa Terbaikmu.
-- **Masalah:** Catatan terpisah membuat progres latihan dan asupan sulit konsisten dipantau.
-- **Solusi:** Satu aplikasi untuk sesi latihan, progressive overload, rest timer, nutrisi, dan PR.
-- **Fitur utama:** Rutin & sesi bebas, logging set, target kalori/makro, menu dan log makan, riwayat, profil, dan PR.
-- **Tech stack:** Flutter, Dart, ChangeNotifier, Material 3, Google Fonts (frontend-only, tanpa backend/API).
-
-## Alur video demo (1,5–2 menit)
-
-1. **0:00–0:15** — Buka MaxRep, jelaskan dashboard, ringkasan minggu, dan kartu program.
-2. **0:15–0:55** — Mulai Push Day, ubah beban/reps, centang set, demonstrasikan rest timer (pause, +15 detik, skip), lalu simpan sesi.
-3. **0:55–1:20** — Buka Nutrisi, bandingkan mode Bulking/Diet, ubah target, tambahkan menu ke log dan tandai sudah dimakan.
-4. **1:20–1:40** — Tampilkan Riwayat, gunakan filter, buka detail sesi, dan tunjukkan volume.
-5. **1:40–1:55** — Tampilkan profil, update PR, dan jelaskan pilihan rest timer default.
