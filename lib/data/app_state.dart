@@ -17,7 +17,7 @@ class MaxRepState extends ChangeNotifier {
   final List<WorkoutRoutine> routines = _makeRoutines();
   final List<WorkoutHistory> history = _makeHistory();
   final List<PersonalRecord> records = _makeRecords();
-  final List<MealMenuItem> menus = _makeMenus();
+  final List<MealMenuItem> menus = _makeMenus().toList();
   final List<DailyProgressEntry> dailyProgress = [];
   final Map<String, String> _credentials = {demoEmail: demoPassword};
   final Map<String, UserProfile> _registeredProfiles = {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
 import '../models/workout_model.dart';
+import '../widgets/app_alert.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/yearly_progress_grid.dart';
 
@@ -329,7 +330,10 @@ Future<void> _addCustomRoutine(
     context: context,
     builder: (_) => const _CustomRoutineDialog(),
   );
-  if (routine != null && context.mounted) state.addRoutine(routine);
+  if (routine != null && context.mounted) {
+    state.addRoutine(routine);
+    AppAlert.show(context, '${routine.name} berhasil disimpan.');
+  }
 }
 
 class _CustomRoutineDialog extends StatefulWidget {
@@ -412,10 +416,10 @@ class _CustomRoutineDialogState extends State<_CustomRoutineDialog> {
                 _targetMuscles.text.trim().isEmpty ||
                 minutes == null ||
                 minutes < 0) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Lengkapi nama, target, kategori, dan durasi.'),
-                ),
+              AppAlert.show(
+                context,
+                'Lengkapi nama, target, kategori, dan durasi.',
+                isError: true,
               );
               return;
             }

@@ -8,6 +8,7 @@ import 'pages/home_page.dart';
 import 'pages/login_page.dart';
 import 'pages/nutrition_page.dart';
 import 'pages/workout_session_page.dart';
+import 'widgets/app_alert.dart';
 import 'widgets/liquid_glass.dart';
 
 void main() => runApp(const IronLogApp());
@@ -101,6 +102,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     if (result != null && mounted) {
       widget.state.addHistory(result);
       setState(() => _selectedTab = 2);
+      AppAlert.show(context, 'Sesi ${result.routineName} berhasil disimpan.');
     }
   }
 

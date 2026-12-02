@@ -224,6 +224,48 @@ void main() {
     state.dispose();
   });
 
+  testWidgets('custom nutrition menu saves to the catalog and today log', (
+    tester,
+  ) async {
+    _useDemoViewport(tester);
+    final state = MaxRepState();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: NutritionPage(state: state)),
+      ),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Buat custom'),
+      350,
+      scrollable: _listScrollable(tester),
+    );
+    await tester.tap(find.text('Buat custom'));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    for (final entry in [
+      (0, 'Oat Protein'),
+      (1, '1 mangkuk'),
+      (3, '350'),
+      (4, '25'),
+      (5, '45'),
+      (6, '8'),
+    ]) {
+      await tester.enterText(fields.at(entry.$1), entry.$2);
+    }
+
+    await tester.tap(find.text('Simpan & log'));
+    await tester.pumpAndSettle();
+
+    expect(state.menus.first.name, 'Oat Protein');
+    expect(state.foodLog.first.menu.name, 'Oat Protein');
+    expect(find.text('Oat Protein berhasil disimpan.'), findsOneWidget);
+    state.dispose();
+  });
+
   testWidgets('MaxRep dashboard shows training programs and live stats', (
     tester,
   ) async {

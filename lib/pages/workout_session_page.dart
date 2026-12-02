@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/workout_model.dart';
+import '../widgets/app_alert.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/rest_timer_banner.dart';
 
@@ -120,6 +121,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     );
     if (selected == null || !mounted) return;
     setState(() => _exercises.add(selected));
+    AppAlert.show(context, '${selected.name} ditambahkan ke sesi.');
   }
 
   @override
@@ -634,10 +636,10 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                   final name = _name.text.trim();
                   final muscleGroup = _muscleGroup.text.trim();
                   if (name.isEmpty || muscleGroup.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Isi nama gerakan dan kelompok otot.'),
-                      ),
+                    AppAlert.show(
+                      context,
+                      'Isi nama gerakan dan kelompok otot.',
+                      isError: true,
                     );
                     return;
                   }

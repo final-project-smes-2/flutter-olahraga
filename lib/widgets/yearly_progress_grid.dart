@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../data/app_state.dart';
 import '../models/workout_model.dart';
+import 'app_alert.dart';
 import 'liquid_glass.dart';
 
 class YearlyProgressGrid extends StatefulWidget {
@@ -532,10 +533,10 @@ class _SubmitDailyProgressSheetState extends State<SubmitDailyProgressSheet> {
         volume == null ||
         volume < 0 ||
         focus.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Periksa berat, volume, dan fokus progres harian.'),
-        ),
+      AppAlert.show(
+        context,
+        'Periksa berat, volume, dan fokus progres harian.',
+        isError: true,
       );
       return;
     }
@@ -548,6 +549,7 @@ class _SubmitDailyProgressSheetState extends State<SubmitDailyProgressSheet> {
       focusLabel: focus,
       note: _noteController.text,
     );
+    AppAlert.show(context, 'Progres harian berhasil disimpan.');
     Navigator.of(context).pop();
   }
 

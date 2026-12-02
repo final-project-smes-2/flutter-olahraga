@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../data/app_state.dart';
 import '../models/workout_model.dart';
+import '../widgets/app_alert.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/yearly_progress_grid.dart';
 
@@ -208,7 +209,13 @@ class AccountPage extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(right: 7),
                         child: OutlinedButton(
-                          onPressed: () => state.updateRestSeconds(seconds),
+                          onPressed: () {
+                            state.updateRestSeconds(seconds);
+                            AppAlert.show(
+                              context,
+                              'Timer istirahat diatur ke $seconds detik.',
+                            );
+                          },
                           style: OutlinedButton.styleFrom(
                             foregroundColor: selected
                                 ? Colors.white
@@ -312,7 +319,10 @@ Future<void> _confirmLogout(BuildContext context, MaxRepState state) async {
       ),
     ),
   );
-  if (shouldLogout == true && context.mounted) state.logout();
+  if (shouldLogout == true && context.mounted) {
+    state.logout();
+    AppAlert.show(context, 'Kamu berhasil keluar dari akun.');
+  }
 }
 
 Future<void> _editProfile(BuildContext context, MaxRepState state) async {
@@ -320,7 +330,10 @@ Future<void> _editProfile(BuildContext context, MaxRepState state) async {
     context: context,
     builder: (_) => _ProfileEditorDialog(profile: state.profile),
   );
-  if (result != null && context.mounted) state.updateProfile(result);
+  if (result != null && context.mounted) {
+    state.updateProfile(result);
+    AppAlert.show(context, 'Profil berhasil disimpan.');
+  }
 }
 
 class _ProfileEditorDialog extends StatefulWidget {
@@ -424,12 +437,10 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                   ageYears > 120 ||
                   activity < 1 ||
                   activity > 3) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Periksa nama, ukuran fisik, usia, dan faktor aktivitas.',
-                    ),
-                  ),
+                AppAlert.show(
+                  context,
+                  'Periksa nama, ukuran fisik, usia, dan faktor aktivitas.',
+                  isError: true,
                 );
                 return;
               }
@@ -457,8 +468,9 @@ Future<void> _addRecord(BuildContext context, MaxRepState state) async {
     context: context,
     builder: (_) => const _PersonalRecordDialog(),
   );
-  if (result != null) {
+  if (result != null && context.mounted) {
     state.updateRecord(result.exerciseName, result.weightKg);
+    AppAlert.show(context, 'Personal record berhasil disimpan.');
   }
 }
 
@@ -471,8 +483,9 @@ Future<void> _editRecord(
     context: context,
     builder: (_) => _PersonalRecordDialog(record: record),
   );
-  if (result != null) {
+  if (result != null && context.mounted) {
     state.updateRecord(result.exerciseName, result.weightKg);
+    AppAlert.show(context, 'Personal record berhasil diperbarui.');
   }
 }
 
@@ -535,14 +548,12 @@ class _PersonalRecordDialogState extends State<_PersonalRecordDialog> {
           final value = double.tryParse(_weight.text);
           final name = widget.record?.exerciseName ?? _name.text.trim();
           if (name.isEmpty || value == null || value <= 0) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  widget.record == null
-                      ? 'Isi nama gerakan dan beban PR yang valid.'
-                      : 'Beban PR harus lebih besar dari 0.',
-                ),
-              ),
+            AppAlert.show(
+              context,
+              widget.record == null
+                  ? 'Isi nama gerakan dan beban PR yang valid.'
+                  : 'Beban PR harus lebih besar dari 0.',
+              isError: true,
             );
             return;
           }

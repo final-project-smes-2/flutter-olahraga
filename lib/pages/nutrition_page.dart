@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
 import '../models/workout_model.dart';
+import '../widgets/app_alert.dart';
 import '../widgets/liquid_glass.dart';
 
 class NutritionPage extends StatefulWidget {
@@ -197,43 +198,7 @@ class _NutritionPageState extends State<NutritionPage> {
 }
 
 void _showNutritionSuccess(BuildContext context, String message) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF211318),
-        duration: const Duration(seconds: 2),
-        elevation: 6,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: maxRepGreen.withValues(alpha: 0.45)),
-        ),
-        content: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_rounded,
-              color: maxRepGreen,
-              size: 20,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: maxRepText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  AppAlert.show(context, message);
 }
 
 class _CustomMenuDialog extends StatefulWidget {
@@ -380,10 +345,10 @@ class _CustomMenuDialogState extends State<_CustomMenuDialog> {
               protein < 0 ||
               carbs < 0 ||
               fat < 0) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Isi nama dan angka nutrisi yang valid.'),
-              ),
+            AppAlert.show(
+              context,
+              'Isi nama dan angka nutrisi yang valid.',
+              isError: true,
             );
             return;
           }
@@ -1089,10 +1054,10 @@ class _InputDialogState extends State<_InputDialog> {
               protein > 0) {
             Navigator.pop(context, (calories, protein));
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Kalori dan protein harus lebih besar dari 0.'),
-              ),
+            AppAlert.show(
+              context,
+              'Kalori dan protein harus lebih besar dari 0.',
+              isError: true,
             );
           }
         },

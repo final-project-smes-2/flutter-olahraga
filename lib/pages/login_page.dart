@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
+import '../widgets/app_alert.dart';
 import '../widgets/liquid_glass.dart';
 
 class LoginPage extends StatefulWidget {
@@ -40,10 +41,10 @@ class _LoginPageState extends State<LoginPage> {
     );
     if (!success && mounted) {
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Email atau password tidak valid. Coba akun demo.'),
-        ),
+      AppAlert.show(
+        context,
+        'Email atau password tidak valid. Coba akun demo.',
+        isError: true,
       );
     }
   }
@@ -67,13 +68,13 @@ class _LoginPageState extends State<LoginPage> {
       age: registration.age,
       activityFactor: registration.activityFactor,
     );
-    if (!success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Email sudah terdaftar atau data yang dimasukkan tidak valid.',
-          ),
-        ),
+    if (success && mounted) {
+      AppAlert.show(context, 'Akun berhasil dibuat. Selamat datang!');
+    } else if (mounted) {
+      AppAlert.show(
+        context,
+        'Email sudah terdaftar atau data yang dimasukkan tidak valid.',
+        isError: true,
       );
     }
   }

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../data/app_state.dart';
 import '../models/workout_model.dart';
+import '../widgets/app_alert.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/yearly_progress_grid.dart';
 
@@ -135,9 +136,13 @@ class _HistoryPageState extends State<HistoryPage> {
               ],
             ),
           );
-          if (confirmed == true && context.mounted) {
+          if (confirmed == true && mounted && context.mounted) {
             widget.state.removeHistory(entry);
             Navigator.pop(context);
+            AppAlert.show(
+              this.context,
+              'Sesi ${entry.routineName} berhasil dihapus.',
+            );
           }
         },
       ),
