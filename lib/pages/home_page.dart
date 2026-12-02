@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
+import '../data/media_images.dart';
 import '../models/workout_model.dart';
 import '../widgets/liquid_glass.dart';
+import '../widgets/network_media_image.dart';
 import '../widgets/yearly_progress_grid.dart';
 
 class HomePage extends StatelessWidget {
@@ -138,7 +140,9 @@ class HomePage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
           ),
-          const SizedBox(height: 17),
+          const SizedBox(height: 20),
+          _MediaShowcaseSection(items: state.exploreGallery),
+          const SizedBox(height: 20),
           YearlyProgressGrid(state: state),
           const SizedBox(height: 14),
           Center(
@@ -227,14 +231,17 @@ class _RoutineCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: maxRepRed.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(_iconFor(routine.category), color: maxRepRose),
+            NetworkMediaImage(
+              imageUrl: routine.imageUrl.isNotEmpty
+                  ? routine.imageUrl
+                  : MediaImages.forWorkoutCategory(routine.category),
+              width: 54,
+              height: 54,
+              borderRadius: 14,
+              fallbackIcon: _iconFor(routine.category),
+              borderColor: routine.id == 'push'
+                  ? maxRepRose.withValues(alpha: 0.45)
+                  : null,
             ),
             const SizedBox(width: 11),
             Expanded(
@@ -427,6 +434,7 @@ class _CustomRoutineDialogState extends State<_CustomRoutineDialog> {
                 category: _category.text.trim(),
                 targetMuscles: _targetMuscles.text.trim(),
                 estimatedMinutes: minutes,
+                imageUrl: MediaImages.forWorkoutCategory(_category.text.trim()),
                 exercises: [],
               ),
             );
@@ -437,3 +445,262 @@ class _CustomRoutineDialogState extends State<_CustomRoutineDialog> {
       ],
     );
 }
+
+class _MediaShowcaseSection extends StatefulWidget {
+  const _MediaShowcaseSection({required this.items});
+
+  final List<ExploreMediaItem> items;
+
+  @override
+  State<_MediaShowcaseSection> createState() => _MediaShowcaseSectionState();
+}
+
+class _MediaShowcaseSectionState extends State<_MediaShowcaseSection> {
+  String _selectedGroup = 'Semua';
+  static const _groups = ['Semua', 'Makanan', 'Olahraga', 'Lainnya'];
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = widget.items
+        .where(
+          (item) => _selectedGroup == 'Semua' || item.group == _selectedGroup,
+        )
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle(title: 'Contoh Makanan, Olahraga & Lainnya'),
+        const SizedBox(height: 4),
+        const Text(
+          'Inspirasi visual makanan sehat, latihan beban, kardio, hidrasi & pemulihan.',
+          style: TextStyle(color: maxRepMuted, fontSize: 11),
+        ),
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _groups.map((group) {
+              final active = _selectedGroup == group;
+              return Padding(
+                padding: const EdgeInsets.only(right: 7),
+                child: ChoiceChip(
+                  label: Text(group),
+                  selected: active,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _selectedGroup = group),
+                  backgroundColor: Colors.white.withValues(alpha: 0.05),
+                  selectedColor: maxRepRed.withValues(alpha: 0.35),
+                  side: BorderSide(
+                    color: active
+                        ? maxRepRed.withValues(alpha: 0.7)
+                        : Colors.white.withValues(alpha: 0.15),
+                  ),
+                  labelStyle: TextStyle(
+                    color: active ? maxRepRose : maxRepMuted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 222,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: filtered.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final item = filtered[index];
+              return SizedBox(
+                width: 218,
+                child: _ExploreCard(
+                  item: item,
+                  onTap: () => _showDetail(context, item),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showDetail(BuildContext context, ExploreMediaItem item) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF160B10),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              NetworkMediaImage(
+                imageUrl: item.imageUrl,
+                width: double.infinity,
+                height: 195,
+                borderRadius: 18,
+                fallbackIcon: _exploreIcon(item.group),
+                overlayGradient: true,
+                overlayChild: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: GlassBadge(
+                      label: item.tag,
+                      color: _exploreColor(item.group),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.title,
+                      style: const TextStyle(
+                        color: maxRepText,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  GlassBadge(
+                    label: item.category,
+                    color: _exploreColor(item.group),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                item.subtitle,
+                style: const TextStyle(
+                  color: maxRepRose,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                item.detail,
+                style: const TextStyle(
+                  color: maxRepMuted,
+                  fontSize: 12,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: FilledButton.styleFrom(backgroundColor: maxRepRed),
+                  child: const Text('Mengerti'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExploreCard extends StatelessWidget {
+  const _ExploreCard({required this.item, required this.onTap});
+
+  final ExploreMediaItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+    padding: const EdgeInsets.all(10),
+    onTap: onTap,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        NetworkMediaImage(
+          imageUrl: item.imageUrl,
+          width: double.infinity,
+          height: 112,
+          borderRadius: 14,
+          fallbackIcon: _exploreIcon(item.group),
+          overlayGradient: true,
+          overlayChild: Padding(
+            padding: const EdgeInsets.all(7),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: GlassBadge(
+                label: item.category,
+                color: _exploreColor(item.group),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 9),
+        Text(
+          item.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: maxRepText,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          item.subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: maxRepMuted,
+            fontSize: 10,
+            height: 1.3,
+          ),
+        ),
+        const Spacer(),
+        Text(
+          item.tag,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: _exploreColor(item.group),
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+IconData _exploreIcon(String group) => switch (group) {
+  'Makanan' => Icons.restaurant_rounded,
+  'Olahraga' => Icons.fitness_center_rounded,
+  _ => Icons.self_improvement_rounded,
+};
+
+Color _exploreColor(String group) => switch (group) {
+  'Makanan' => maxRepAmber,
+  'Olahraga' => maxRepRose,
+  _ => maxRepGreen,
+};

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/media_images.dart';
 import '../models/workout_model.dart';
 import '../widgets/liquid_glass.dart';
+import '../widgets/network_media_image.dart';
 import '../widgets/rest_timer_banner.dart';
 
 class WorkoutSessionPage extends StatefulWidget {
@@ -105,12 +107,12 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
 
   Future<void> _addExercise() async {
     const choices = [
-      ('Dumbbell Shoulder Press', 'Bahu'),
-      ('Cable Row', 'Punggung'),
-      ('Leg Curl', 'Hamstring'),
-      ('Dumbbell Fly', 'Dada'),
-      ('Barbell Deadlift', 'Punggung & kaki'),
-      ('Plank', 'Core'),
+      ('Dumbbell Shoulder Press', 'Bahu', MediaImages.workoutUpper),
+      ('Cable Row', 'Punggung', MediaImages.workoutPull),
+      ('Leg Curl', 'Hamstring', MediaImages.workoutLegs),
+      ('Dumbbell Fly', 'Dada', MediaImages.workoutPush),
+      ('Barbell Deadlift', 'Punggung & kaki', MediaImages.workoutBarbell),
+      ('Plank', 'Core', MediaImages.recoveryStretching),
     ];
     final selected = await showModalBottomSheet<ExerciseItem>(
       context: context,
@@ -298,24 +300,41 @@ class _ExerciseCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: maxRepRed.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${index + 1}'.padLeft(2, '0'),
-                style: const TextStyle(
-                  color: maxRepRose,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11,
+            NetworkMediaImage(
+              imageUrl: exercise.imageUrl.isNotEmpty
+                  ? exercise.imageUrl
+                  : MediaImages.workoutGymHero,
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              fallbackIcon: Icons.fitness_center_rounded,
+              overlayGradient: true,
+              overlayChild: Align(
+                alignment: Alignment.bottomRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: maxRepRed.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      '${index + 1}'.padLeft(2, '0'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 8,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 9),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -534,7 +553,7 @@ class _SetRowState extends State<_SetRow> {
 
 class _ExercisePicker extends StatefulWidget {
   const _ExercisePicker({required this.choices});
-  final List<(String, String)> choices;
+  final List<(String, String, String)> choices;
   @override
   State<_ExercisePicker> createState() => _ExercisePickerState();
 }
@@ -578,6 +597,13 @@ class _ExercisePickerState extends State<_ExercisePicker> {
             ...widget.choices.map(
               (choice) => ListTile(
                 contentPadding: EdgeInsets.zero,
+                leading: NetworkMediaImage(
+                  imageUrl: choice.$3,
+                  width: 42,
+                  height: 42,
+                  borderRadius: 10,
+                  fallbackIcon: Icons.fitness_center_rounded,
+                ),
                 title: Text(
                   choice.$1,
                   style: const TextStyle(color: maxRepText, fontSize: 13),
@@ -595,6 +621,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                   ExerciseItem(
                     name: choice.$1,
                     muscleGroup: choice.$2,
+                    imageUrl: choice.$3,
                     sets: [SetItem(weightKg: 0, reps: 10)],
                   ),
                 ),
@@ -646,6 +673,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                     ExerciseItem(
                       name: name,
                       muscleGroup: muscleGroup,
+                      imageUrl: MediaImages.workoutGymHero,
                       note: _note.text.trim().isEmpty
                           ? 'Jaga tempo dan rentang gerak tetap terkontrol.'
                           : _note.text.trim(),

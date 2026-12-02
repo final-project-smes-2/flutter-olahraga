@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../data/app_state.dart';
+import '../data/media_images.dart';
 import '../models/workout_model.dart';
 import '../widgets/liquid_glass.dart';
+import '../widgets/network_media_image.dart';
 import '../widgets/yearly_progress_grid.dart';
 
 class AccountPage extends StatelessWidget {
@@ -45,17 +47,15 @@ class AccountPage extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: maxRepRed.withValues(alpha: 0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.person_rounded,
-                        color: maxRepRose,
-                      ),
+                    NetworkMediaImage(
+                      imageUrl: state.profile.avatarUrl.isNotEmpty
+                          ? state.profile.avatarUrl
+                          : MediaImages.profileAvatar,
+                      width: 52,
+                      height: 52,
+                      isCircle: true,
+                      fallbackIcon: Icons.person_rounded,
+                      borderColor: maxRepRose.withValues(alpha: 0.65),
                     ),
                     const SizedBox(width: 11),
                     Expanded(
@@ -338,6 +338,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
   late final TextEditingController _weight;
   late final TextEditingController _age;
   late final TextEditingController _activityFactor;
+  late final TextEditingController _avatarUrl;
   late String _goal;
 
   @override
@@ -350,6 +351,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
     _activityFactor = TextEditingController(
       text: _format(widget.profile.activityFactor),
     );
+    _avatarUrl = TextEditingController(text: widget.profile.avatarUrl);
     _goal = widget.profile.goal;
   }
 
@@ -360,6 +362,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
     _weight.dispose();
     _age.dispose();
     _activityFactor.dispose();
+    _avatarUrl.dispose();
     super.dispose();
   }
 
@@ -399,6 +402,8 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                 onChanged: (value) =>
                     setState(() => _goal = value ?? _goal),
               ),
+              const SizedBox(height: 9),
+              _textField(_avatarUrl, 'URL Foto Profil (opsional)'),
             ],
           ),
         ),
@@ -433,6 +438,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                 );
                 return;
               }
+              final avatar = _avatarUrl.text.trim();
               Navigator.pop(
                 context,
                 widget.profile.copyWith(
@@ -442,6 +448,9 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                   goal: _goal,
                   age: ageYears,
                   activityFactor: activity,
+                  avatarUrl: avatar.isNotEmpty
+                      ? avatar
+                      : MediaImages.profileAvatar,
                 ),
               );
             },

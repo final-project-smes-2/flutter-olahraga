@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../data/app_state.dart';
+import '../data/media_images.dart';
 import '../models/workout_model.dart';
 import '../widgets/liquid_glass.dart';
+import '../widgets/network_media_image.dart';
 import '../widgets/yearly_progress_grid.dart';
 
 class HistoryPage extends StatefulWidget {
@@ -159,23 +161,36 @@ class _HistoryCard extends StatelessWidget {
       children: [
         Row(
           children: [
+            NetworkMediaImage(
+              imageUrl: MediaImages.forWorkoutCategory(entry.category),
+              width: 46,
+              height: 46,
+              borderRadius: 12,
+              fallbackIcon: Icons.fitness_center_rounded,
+            ),
+            const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                entry.routineName,
-                style: const TextStyle(
-                  color: maxRepText,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.routineName,
+                    style: const TextStyle(
+                      color: maxRepText,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    DateFormat('EEE, d MMM yyyy').format(entry.date),
+                    style: const TextStyle(color: maxRepMuted, fontSize: 10),
+                  ),
+                ],
               ),
             ),
             GlassBadge(label: entry.category),
           ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          DateFormat('EEE, d MMM yyyy').format(entry.date),
-          style: const TextStyle(color: maxRepMuted, fontSize: 10),
         ),
         const SizedBox(height: 13),
         Row(
@@ -278,20 +293,44 @@ class _HistoryDetails extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              exercise.name,
-                              style: const TextStyle(
-                                color: maxRepText,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              exercise.muscleGroup,
-                              style: const TextStyle(
-                                color: maxRepMuted,
-                                fontSize: 10,
-                              ),
+                            Row(
+                              children: [
+                                NetworkMediaImage(
+                                  imageUrl: exercise.imageUrl.isNotEmpty
+                                      ? exercise.imageUrl
+                                      : MediaImages.forWorkoutCategory(
+                                          entry.category,
+                                        ),
+                                  width: 38,
+                                  height: 38,
+                                  borderRadius: 10,
+                                  fallbackIcon: Icons.fitness_center_rounded,
+                                ),
+                                const SizedBox(width: 9),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        exercise.name,
+                                        style: const TextStyle(
+                                          color: maxRepText,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      Text(
+                                        exercise.muscleGroup,
+                                        style: const TextStyle(
+                                          color: maxRepMuted,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 7),
                             ...exercise.sets.asMap().entries.map(

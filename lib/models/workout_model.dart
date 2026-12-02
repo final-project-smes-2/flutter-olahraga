@@ -6,6 +6,7 @@ class WorkoutRoutine {
     required this.estimatedMinutes,
     required this.exercises,
     this.targetMuscles = '',
+    this.imageUrl = '',
   });
 
   final String id;
@@ -13,16 +14,19 @@ class WorkoutRoutine {
   final String category;
   final int estimatedMinutes;
   final String targetMuscles;
+  final String imageUrl;
   final List<ExerciseItem> exercises;
 
-  WorkoutRoutine copyWith({List<ExerciseItem>? exercises}) => WorkoutRoutine(
-    id: id,
-    name: name,
-    category: category,
-    estimatedMinutes: estimatedMinutes,
-    targetMuscles: targetMuscles,
-    exercises: exercises ?? this.exercises,
-  );
+  WorkoutRoutine copyWith({List<ExerciseItem>? exercises, String? imageUrl}) =>
+      WorkoutRoutine(
+        id: id,
+        name: name,
+        category: category,
+        estimatedMinutes: estimatedMinutes,
+        targetMuscles: targetMuscles,
+        imageUrl: imageUrl ?? this.imageUrl,
+        exercises: exercises ?? this.exercises,
+      );
 }
 
 class ExerciseItem {
@@ -31,17 +35,20 @@ class ExerciseItem {
     required this.muscleGroup,
     required this.sets,
     this.note = 'Jaga tempo dan rentang gerak tetap terkontrol.',
+    this.imageUrl = '',
   });
 
   final String name;
   final String muscleGroup;
   final String note;
+  final String imageUrl;
   final List<SetItem> sets;
 
   ExerciseItem copy() => ExerciseItem(
     name: name,
     muscleGroup: muscleGroup,
     note: note,
+    imageUrl: imageUrl,
     sets: sets.map((set) => set.copy()).toList(),
   );
 }
@@ -124,6 +131,7 @@ class UserProfile {
     required this.goal,
     this.age = 28,
     this.activityFactor = 1.5,
+    this.avatarUrl = '',
   });
 
   final String name;
@@ -132,6 +140,7 @@ class UserProfile {
   final String goal;
   final int age;
   final double activityFactor;
+  final String avatarUrl;
 
   UserProfile copyWith({
     String? name,
@@ -140,6 +149,7 @@ class UserProfile {
     String? goal,
     int? age,
     double? activityFactor,
+    String? avatarUrl,
   }) => UserProfile(
     name: name ?? this.name,
     heightCm: heightCm ?? this.heightCm,
@@ -147,6 +157,7 @@ class UserProfile {
     goal: goal ?? this.goal,
     age: age ?? this.age,
     activityFactor: activityFactor ?? this.activityFactor,
+    avatarUrl: avatarUrl ?? this.avatarUrl,
   );
 }
 
@@ -162,6 +173,7 @@ class MealMenuItem {
     required this.description,
     required this.servingSize,
     required this.mealTime,
+    this.imageUrl = '',
   });
 
   final String id;
@@ -174,6 +186,29 @@ class MealMenuItem {
   final String description;
   final String servingSize;
   final String mealTime;
+  final String imageUrl;
+}
+
+class ExploreMediaItem {
+  const ExploreMediaItem({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.group,
+    required this.subtitle,
+    required this.detail,
+    required this.tag,
+    required this.imageUrl,
+  });
+
+  final String id;
+  final String title;
+  final String category;
+  final String group;
+  final String subtitle;
+  final String detail;
+  final String tag;
+  final String imageUrl;
 }
 
 class MealLogEntry {

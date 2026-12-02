@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
+import '../data/media_images.dart';
 import '../models/workout_model.dart';
 import '../widgets/liquid_glass.dart';
+import '../widgets/network_media_image.dart';
 
 class NutritionPage extends StatefulWidget {
   const NutritionPage({super.key, required this.state});
@@ -253,6 +255,7 @@ class _CustomMenuDialogState extends State<_CustomMenuDialog> {
   late final TextEditingController _fat;
   late final TextEditingController _description;
   late final TextEditingController _serving;
+  late final TextEditingController _imageUrl;
   late String _category;
   String _mealTime = 'Snack';
 
@@ -268,6 +271,7 @@ class _CustomMenuDialogState extends State<_CustomMenuDialog> {
       text: 'Menu tambahan buatanmu sendiri.',
     );
     _serving = TextEditingController(text: '1 porsi');
+    _imageUrl = TextEditingController();
     _category = widget.initialCategory;
   }
 
@@ -280,6 +284,7 @@ class _CustomMenuDialogState extends State<_CustomMenuDialog> {
     _fat.dispose();
     _description.dispose();
     _serving.dispose();
+    _imageUrl.dispose();
     super.dispose();
   }
 
@@ -356,6 +361,8 @@ class _CustomMenuDialogState extends State<_CustomMenuDialog> {
               Expanded(child: _field(_fat, 'Lemak (g)', numeric: true)),
             ],
           ),
+          const SizedBox(height: 8),
+          _field(_imageUrl, 'URL Gambar (opsional)'),
         ],
       ),
     ),
@@ -387,6 +394,7 @@ class _CustomMenuDialogState extends State<_CustomMenuDialog> {
             );
             return;
           }
+          final customImage = _imageUrl.text.trim();
           Navigator.pop(
             context,
             MealMenuItem(
@@ -399,6 +407,9 @@ class _CustomMenuDialogState extends State<_CustomMenuDialog> {
               protein: protein,
               carbs: carbs,
               fat: fat,
+              imageUrl: customImage.isNotEmpty
+                  ? customImage
+                  : MediaImages.forMealCategory(_category),
               description: _description.text.trim(),
             ),
           );
@@ -627,34 +638,33 @@ class _FilterRow extends StatelessWidget {
   final String selected;
   final ValueChanged<String> onSelected;
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: ['Semua', 'Bulking', 'Cutting', 'Sumber Protein'].map((filter) {
-        final active = selected == filter;
-        return Padding(
-          padding: const EdgeInsets.only(right: 7),
-          child: ChoiceChip(
-            label: Text(filter),
-            selected: active,
-            showCheckmark: false,
-            onSelected: (_) => onSelected(filter),
-            backgroundColor: Colors.white.withValues(alpha: 0.05),
-            selectedColor: maxRepRed.withValues(alpha: 0.35),
-            side: BorderSide(
-              color: active
-                  ? maxRepRed.withValues(alpha: 0.7)
-                  : Colors.white.withValues(alpha: 0.15),
-            ),
-            labelStyle: TextStyle(
-              color: active ? maxRepRose : maxRepMuted,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        );
-      }).toList(),
-    ),
+  Widget build(BuildContext context) => Wrap(
+    spacing: 6,
+    runSpacing: 6,
+    children: ['Semua', 'Bulking', 'Cutting', 'Sumber Protein'].map((filter) {
+      final active = selected == filter;
+      return ChoiceChip(
+        label: Text(filter),
+        selected: active,
+        showCheckmark: false,
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+        onSelected: (_) => onSelected(filter),
+        backgroundColor: Colors.white.withValues(alpha: 0.05),
+        selectedColor: maxRepRed.withValues(alpha: 0.35),
+        side: BorderSide(
+          color: active
+              ? maxRepRed.withValues(alpha: 0.7)
+              : Colors.white.withValues(alpha: 0.15),
+        ),
+        labelStyle: TextStyle(
+          color: active ? maxRepRose : maxRepMuted,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
+      );
+    }).toList(),
   );
 }
 
@@ -735,21 +745,48 @@ class _SmartRecommendationCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 11),
-        Text(
-          menu.name,
-          style: const TextStyle(
-            color: maxRepText,
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-          ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            NetworkMediaImage(
+              imageUrl: menu.imageUrl.isNotEmpty
+                  ? menu.imageUrl
+                  : MediaImages.forMealCategory(menu.category),
+              width: 68,
+              height: 68,
+              borderRadius: 13,
+              fallbackIcon: Icons.restaurant_rounded,
+              borderColor: maxRepRose.withValues(alpha: 0.4),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    menu.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: maxRepText,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Takaran: ${menu.servingSize} · ${menu.mealTime}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: maxRepMuted, fontSize: 10),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          'Takaran: ${menu.servingSize} · ${menu.mealTime}',
-          style: const TextStyle(color: maxRepMuted, fontSize: 10),
-        ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 6),
         Text(
           'Kebutuhan protein ideal: ${_fmt(weightKg)} kg × 1,8 g = $idealProteinGrams g/hari.',
           style: const TextStyle(
@@ -758,12 +795,14 @@ class _SmartRecommendationCard extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 4),
         Text(
           menu.description,
-          style: const TextStyle(color: maxRepMuted, fontSize: 10, height: 1.4),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: maxRepMuted, fontSize: 10, height: 1.35),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
@@ -828,25 +867,47 @@ class _MenuCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                menu.name,
-                style: const TextStyle(
-                  color: maxRepText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+        NetworkMediaImage(
+          imageUrl: menu.imageUrl.isNotEmpty
+              ? menu.imageUrl
+              : MediaImages.forMealCategory(menu.category),
+          width: double.infinity,
+          height: 120,
+          borderRadius: 15,
+          fallbackIcon: Icons.restaurant_menu_rounded,
+          overlayGradient: true,
+          overlayChild: Padding(
+            padding: const EdgeInsets.all(9),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: GlassBadge(
+                    label: menu.category,
+                    color: _categoryColor(menu.category),
+                  ),
                 ),
-              ),
+                GlassBadge(
+                  label: menu.mealTime,
+                  color: maxRepRose,
+                  icon: Icons.schedule_rounded,
+                ),
+              ],
             ),
-            GlassBadge(
-              label: menu.category,
-              color: _categoryColor(menu.category),
-            ),
-          ],
+          ),
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 10),
+        Text(
+          menu.name,
+          style: const TextStyle(
+            color: maxRepText,
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 6),
         Row(
           children: [
             const Icon(Icons.restaurant_rounded, size: 13, color: maxRepRose),
@@ -856,11 +917,6 @@ class _MenuCard extends StatelessWidget {
                 menu.servingSize,
                 style: const TextStyle(color: maxRepMuted, fontSize: 10),
               ),
-            ),
-            GlassBadge(
-              label: menu.mealTime,
-              color: maxRepRose,
-              icon: Icons.schedule_rounded,
             ),
           ],
         ),
@@ -992,6 +1048,16 @@ class _LogCard extends StatelessWidget {
           activeColor: maxRepGreen,
           side: const BorderSide(color: maxRepMuted),
         ),
+        NetworkMediaImage(
+          imageUrl: entry.menu.imageUrl.isNotEmpty
+              ? entry.menu.imageUrl
+              : MediaImages.forMealCategory(entry.menu.category),
+          width: 42,
+          height: 42,
+          borderRadius: 11,
+          fallbackIcon: Icons.restaurant_rounded,
+        ),
+        const SizedBox(width: 9),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

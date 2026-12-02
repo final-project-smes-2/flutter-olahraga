@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
+import '../data/media_images.dart';
 import '../widgets/liquid_glass.dart';
+import '../widgets/network_media_image.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.state});
@@ -87,42 +89,62 @@ class _LoginPageState extends State<LoginPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(22, 32, 22, 28),
+              padding: const EdgeInsets.fromLTRB(22, 10, 22, 18),
               children: [
-                const SizedBox(height: 8),
                 Text(
                   'MaxRep',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: maxRepRed,
-                    fontSize: 45,
+                    fontSize: 36,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -1.6,
-                    height: 1.1,
+                    letterSpacing: -1.5,
+                    height: 1.05,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 const Text(
                   'Catat Beban, Atur Diet & Bulking,\nCapai Performa Terbaikmu.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: maxRepMuted,
-                    fontSize: 13,
-                    height: 1.5,
+                    fontSize: 12,
+                    height: 1.35,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 25),
+                const SizedBox(height: 10),
+                NetworkMediaImage(
+                  imageUrl: MediaImages.workoutGymHero,
+                  width: double.infinity,
+                  height: 76,
+                  borderRadius: 16,
+                  fallbackIcon: Icons.fitness_center_rounded,
+                  overlayGradient: true,
+                  borderColor: maxRepRose.withValues(alpha: 0.35),
+                  overlayChild: const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: GlassBadge(
+                        label: 'Train & Fuel',
+                        icon: Icons.bolt_rounded,
+                        color: maxRepRose,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 const FeatureInfoBanner(
                   title: 'Demo Mode · Data Dummy',
                   description:
                       'Login dan pendaftaran berjalan lokal tanpa server. Data latihan, profil, dan target nutrisi tersimpan di memori selama aplikasi berjalan.',
                   icon: Icons.shield_outlined,
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 10),
                 GlassCard(
                   active: true,
-                  padding: const EdgeInsets.all(19),
+                  padding: const EdgeInsets.all(15),
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -141,7 +163,7 @@ class _LoginPageState extends State<LoginPage> {
                           'Gunakan akun demo atau email milikmu.',
                           style: TextStyle(color: maxRepMuted, fontSize: 11),
                         ),
-                        const SizedBox(height: 17),
+                        const SizedBox(height: 12),
                         TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
@@ -151,10 +173,11 @@ class _LoginPageState extends State<LoginPage> {
                           decoration: const InputDecoration(
                             labelText: 'Email',
                             prefixIcon: Icon(Icons.email_outlined),
+                            isDense: true,
                           ),
                           validator: _validateEmail,
                         ),
-                        const SizedBox(height: 11),
+                        const SizedBox(height: 9),
                         TextFormField(
                           controller: _passwordController,
                           obscureText: !_passwordVisible,
@@ -163,6 +186,7 @@ class _LoginPageState extends State<LoginPage> {
                           style: const TextStyle(color: maxRepText),
                           decoration: InputDecoration(
                             labelText: 'Password',
+                            isDense: true,
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
                             suffixIcon: IconButton(
                               tooltip: _passwordVisible
@@ -183,9 +207,9 @@ class _LoginPageState extends State<LoginPage> {
                               : null,
                           onFieldSubmitted: (_) => _submitLogin(),
                         ),
-                        const SizedBox(height: 17),
+                        const SizedBox(height: 12),
                         SizedBox(
-                          height: 48,
+                          height: 44,
                           child: FilledButton(
                             onPressed: _isLoading ? null : _submitLogin,
                             style: FilledButton.styleFrom(
